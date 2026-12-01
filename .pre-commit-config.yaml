@@ -36,8 +36,12 @@ repos:
     rev: "v4.0.0-alpha.8"
     hooks:
       - id: prettier
+        # nodeenv 1.10 picks the first nodejs.org release, currently
+        # 27.0.0-alpha, and crashes parsing that version. LTS is a stable build.
+        language_version: lts
         additional_dependencies: [prettier@3.5.3]
-        files: \.(js|jsx|ts|tsx|yml|toml|json|html|css|scss|md|mdx)$
+        # Prettier 3.5.3 has no TOML parser, so pyproject.toml is left out.
+        files: \.(js|jsx|ts|tsx|yml|json|html|css|scss|md|mdx)$
         always_run: true
 
   - repo: https://github.com/compilerla/conventional-pre-commit

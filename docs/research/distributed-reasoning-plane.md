@@ -147,7 +147,7 @@ w*\ell = 0.3 + 0.5\, s_i \in [0.3, 0.8]
 
 That line is deleted. A convex mix of a safe \(C*b\) and an unsafe \(C*\ell\) can leave
 the non-convex envelope; \(w\_\ell\) rises exactly when telemetry is least reliable
-(self-certification); and “the LLM had weight 0.63” is not an audit. Severity \(s_i\)
+(self-certification); and “the LLM had weight 0.63” is not an audit. Severity $s_i$
 unlocks A1 as a _candidate_. It does not scale trust.
 
 On the wire `req_auth` is **2 bits**, so it encodes A0–A3. **A4 is unrepresentable.**
