@@ -99,6 +99,11 @@ class LLMAssistanceController:
         """
         self.enabled = enabled
         self.pt_threshold = PT
+        # Severity blend. Defaults reproduce the controller as measured in Stage 6
+        # (15% at the threshold edge, 35% at zero link quality). The TVT paper's
+        # Algorithm 2 uses 0.3 and 0.8; the reproduction scenario sets those.
+        self.w_min = 0.15
+        self.w_max = 0.35
 
         # LLM client
         self._client = None
@@ -113,6 +118,8 @@ class LLMAssistanceController:
         # Active guidance cache
         self._active_guidance: dict[str, LLMGuidance] = {}
         self._guidance_lifetime = 5.0  # Seconds before guidance expires
+        # When set, fallback holds this waypoint instead of a tangent off the jam.
+        self.waypoint_fn = None
 
         # Rate limiting
         self._last_request_time: dict[str, float] = {}
@@ -297,8 +304,9 @@ class LLMAssistanceController:
                     )
 
         # IMMEDIATE FALLBACK: If there's no active guidance and agent is jammed,
-        # provide instant deterministic guidance while waiting for LLM
-        if (
+        # provide instant deterministic guidance while waiting for LLM.
+        # install_fallback=False is a diagnosis probe: the model may still be asked.
+        if getattr(self, "install_fallback", True) and (
             agent_id not in self._active_guidance
             or time.time() >= self._active_guidance[agent_id].expires_at
         ):
@@ -307,6 +315,9 @@ class LLMAssistanceController:
             )
             self._active_guidance[agent_id] = fallback
             print(f"[LLMAssist] INSTANT fallback for {agent_id}: {fallback.reasoning}")
+
+        if not getattr(self, "call_model", True):
+            return
 
         # Don't duplicate pending requests
         if agent_id in self._pending_requests:
@@ -690,6 +701,16 @@ JSON:"""
         """
         pos = np.array(position)
         dest = np.array(destination)
+        held = self._skirt_direction(pos)
+        if held is not None:
+            return LLMGuidance(
+                agent_id=agent_id,
+                direction=held.tolist(),
+                speed=0.85,
+                reasoning="Holding the planned skirt",
+                timestamp=datetime.now().isoformat(),
+                expires_at=time.time() + self._guidance_lifetime,
+            )
 
         to_dest = dest - pos
         dist_to_dest = np.linalg.norm(to_dest)
@@ -764,6 +785,20 @@ JSON:"""
             timestamp=datetime.now().isoformat(),
             expires_at=time.time() + self._guidance_lifetime,
         )
+
+    def _skirt_direction(self, pos: np.ndarray) -> Optional[np.ndarray]:
+        """Unit vector toward the next planned waypoint, if one exists."""
+        fn = getattr(self, "waypoint_fn", None)
+        if fn is None:
+            return None
+        waypoint = fn(pos.tolist())
+        if waypoint is None:
+            return None
+        direction = np.array(waypoint, dtype=float) - pos
+        norm = float(np.linalg.norm(direction))
+        if norm < 1e-3:
+            return None
+        return direction / norm
 
     def get_guidance(self, agent_id: str) -> Optional[LLMGuidance]:
         """
@@ -840,8 +875,7 @@ JSON:"""
         # destination-aware nudge that helps the agent progress faster.
         severity = max(0.0, min(1.0, 1.0 - comm_quality / self.pt_threshold))
 
-        # LLM weight: 15 % at threshold edge → 35 % at zero comm quality
-        llm_weight = 0.15 + severity * 0.20
+        llm_weight = self.w_min + severity * (self.w_max - self.w_min)
         path_weight = 1.0 - llm_weight
 
         blended = path_weight * base_control + llm_weight * llm_control
@@ -1055,6 +1089,21 @@ def get_llm_controller() -> LLMAssistanceController:
     if _llm_controller is None:
         _llm_controller = LLMAssistanceController(enabled=True)
     return _llm_controller
+
+
+def set_assistance_controller(controller) -> None:
+    """Install an alternative assistance controller for the simulation loop.
+
+    Injection point for Swarm Squad Ep2, whose per-vehicle reasoning plane implements the
+    same four methods this class does (``check_agents_needing_assistance``,
+    ``request_guidance``, ``get_guidance``, ``apply_guidance``). Swapping the controller
+    here is what lets Ep2 run a distributed plane on the inherited vehicle-side control
+    law without forking the simulation loop, which keeps that law a valid baseline.
+
+    Pass ``None`` to fall back to the built-in centralized controller.
+    """
+    global _llm_controller
+    _llm_controller = controller
 
 
 def reset_llm_controller():

@@ -451,9 +451,10 @@ const App = {
       });
     }
 
-    // Algorithm dropdowns — apply immediately if simulation is running
+    // Algorithm dropdowns — applied immediately, running or not. While stopped
+    // the selection still has to reach the backend, otherwise the Active
+    // Runtime box keeps reporting server state that contradicts the dropdown.
     const applyAlgorithmChange = async (key, value) => {
-      if (!App.simulationRunning) return; // will be picked up on next start
       try {
         await fetch("/simulation/algorithm", {
           method: "POST",
@@ -2929,6 +2930,7 @@ const MiniMap = {
     const modal = document.getElementById("minimap-modal");
     if (modal) {
       modal.classList.remove("hidden");
+      modal.classList.add("flex");
       this.modalVisible = true;
 
       // Re-setup large canvas for high-DPI (in case DPI changed)
@@ -2955,6 +2957,7 @@ const MiniMap = {
     const modal = document.getElementById("minimap-modal");
     if (modal) {
       modal.classList.add("hidden");
+      modal.classList.remove("flex");
       this.modalVisible = false;
     }
   },

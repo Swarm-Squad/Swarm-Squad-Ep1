@@ -48,6 +48,10 @@ class SpoofingZone:
     phantom_count: int = 2
     falsification_magnitude: float = 8.0
     coordinate_vector: list[float] = field(default_factory=lambda: [10.0, 10.0, 0.0])
+    # When set, only this sender is falsified. A keyed insider is one vehicle.
+    insider_id: Optional[str] = None
+    # When set, the position offset is this vector instead of a random draw.
+    fixed_offset: Optional[list[float]] = None
 
     def contains(self, position: list[float]) -> bool:
         dx = position[0] - self.center[0]
@@ -176,17 +180,25 @@ class SpoofingEngine:
                 and msg.sender_id in agent_positions
             ):
                 true_pos = agent_positions[msg.sender_id]
+                if zone.insider_id is not None and msg.sender_id != zone.insider_id:
+                    result.append(msg)
+                    continue
                 if zone.contains(true_pos):
                     spoofed = msg.clone()
-                    mag = zone.falsification_magnitude
-                    # Deterministic-ish offset per agent per zone (changes slowly)
-                    seed = hash(f"{msg.sender_id}_{zone.id}_{int(time.time() / 2.0)}")
-                    rng = random.Random(seed)
-                    offset = [
-                        rng.gauss(0, mag),
-                        rng.gauss(0, mag),
-                        rng.gauss(0, mag * 0.3),
-                    ]
+                    if zone.fixed_offset is not None:
+                        offset = list(zone.fixed_offset)
+                    else:
+                        mag = zone.falsification_magnitude
+                        # Deterministic-ish offset per agent per zone (changes slowly)
+                        seed = hash(
+                            f"{msg.sender_id}_{zone.id}_{int(time.time() / 2.0)}"
+                        )
+                        rng = random.Random(seed)
+                        offset = [
+                            rng.gauss(0, mag),
+                            rng.gauss(0, mag),
+                            rng.gauss(0, mag * 0.3),
+                        ]
                     spoofed.payload["position"] = [
                         true_pos[i] + offset[i] for i in range(3)
                     ]
@@ -271,6 +283,18 @@ class SpoofingEngine:
     def reset(self):
         self._phantom_sequence.clear()
         self._phantom_cache.clear()
+
+
+def resign_insider(crypto, messages) -> None:
+    """Re-sign spoofed packets whose sender still has a key.
+
+    An outsider spoof breaks the MAC that was applied before the payload
+    changed. A keyed insider signs again, so verification accepts the lie.
+    A phantom id has no key and stays unsigned.
+    """
+    for msg in messages:
+        if getattr(msg, "is_spoofed", False) and crypto.has_key(msg.sender_id):
+            crypto.sign_message(msg)
 
 
 # Singleton

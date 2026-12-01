@@ -1,169 +1,69 @@
-# Getting Started
+# Getting started
 
-This guide is for first-time users who want to run Swarm Squad Ep1.
-
-Before diving in, choose your track:
-
-- GUI-only track (no Python required): `docs/getting-started-gui.md`
-- Python + GUI track (custom scripts): `docs/getting-started-python.md`
-
-## What Swarm Squad Ep1 includes
-
-Swarm Squad Ep1 has four major pieces:
-
-- `swarm_squad_ep1.simulation.api`: simulation backend, algorithms, attack/defense logic.
-- `swarm_squad_ep1.chat.app`: GUI/chat service and proxy API used by the browser.
-- `swarm_squad_ep1.client.SwarmSquadClient`: Python API for script-driven control.
-- `swarm_squad_ep1.research`: headless experiment harness (E1-E6) and plotting tools.
-
-When you run `swarm-squad-ep1`, the runtime starts both services:
-
-- Chat/GUI service on `http://localhost:5000`
-- Simulation API on `http://localhost:5001`
-
-## Prerequisites
-
-- Python `3.11+`
-- [uv](https://github.com/astral-sh/uv) for environment and dependency management
-- Docker + Docker Compose (Qdrant dependency)
-- Ollama (required for chat/LLM-assisted behavior)
-
-## Setup and install
-
-From the project root:
+## Install once
 
 ```bash
-uv venv
-source .venv/bin/activate
 uv sync --extra dev
 cp .env.example .env
+docker compose up -d      # Qdrant, used by the chat's retrieval
+ollama serve              # keep running; the LLMs talk to it
 ```
 
-Start service dependencies:
+Python 3.11+, [uv](https://github.com/astral-sh/uv), Docker and [Ollama](https://ollama.com) are the
+prerequisites. If Ollama runs elsewhere, set `OLLAMA_HOST` in `.env`. Without Ollama everything
+still runs: the central supervisor falls back to a deterministic escape and the Ep2 reasoners fall
+back to the deterministic doctrine — the vehicles never wait on a model.
+
+## Run
+
+Both apps start a simulation service on `:5001` and a dashboard on `:5000`, so run one at a time.
 
 ```bash
-docker compose up -d
-ollama serve
+uv run swarm-squad-ep1    # Episode I  - one supervisory LLM, advice blended
+uv run swarm-squad-ep2    # Episode II - one reasoning agent per vehicle, proposals admitted
 ```
 
-Notes:
-
-- Keep `ollama serve` running in a separate terminal.
-- If you use remote/HPC Ollama, set `OLLAMA_HOST` in `.env` before launch.
-
-## First launch
-
-Start the full stack:
+Open `http://localhost:5000`. Both commands run in the foreground until Ctrl+C. To keep Ep2
+running after the shell closes:
 
 ```bash
-uv run swarm-squad-ep1
+uv run swarm-squad-ep2 services --detach   # logs in .swarm-squad/, pids in .swarm-squad/ep2.pid
+uv run swarm-squad-ep2 status
+uv run swarm-squad-ep2 stop
 ```
 
-Expected behavior:
+## Where next
 
-- Terminal shows startup banners and service access points.
-- Browser UI is available at `http://localhost:5000`.
-- Simulation status endpoint responds at `http://localhost:5001/status`.
+- **Ep2 dashboard** (tabs, rooms, speed, central-versus-distributed switch):
+  [`guide/digital-dialogue.md`](guide/digital-dialogue.md)
+- **Ep1 in the browser, no code:** [`guide/getting-started-gui.md`](guide/getting-started-gui.md)
+- **Ep1 from Python scripts:** [`guide/getting-started-python.md`](guide/getting-started-python.md)
+- **Something looks wrong:** [`guide/troubleshooting.md`](guide/troubleshooting.md)
 
-## Verify health before classroom/demo use
+The full map of documents is [`README.md`](README.md).
 
-Run these checks in another terminal:
+## What a default run looks like
 
-```bash
-curl -s http://localhost:5000/health
-curl -s http://localhost:5000/status
-curl -s http://localhost:5001/status
-```
+The default scene (`.env.example`) is seven vehicles, one **`low_jam`** zone of radius 20 m at
+`(-5, 70, 10)` on the transit path, destination `(35, 150, 30)`. With LLM assistance on and the
+speed set to `max`, measured on the live service:
 
-What to confirm:
+| Reasoning mode                  | Separation clause           | Steps to destination   | Outcome                        |
+| ------------------------------- | --------------------------- | ---------------------- | ------------------------------ |
+| Central (Ep1 supervisor)        | n/a                         | 2405                   | completes                      |
+| Distributed, doctrine reasoners | `static` (Stage 4 clause)   | 1541                   | completes                      |
+| Distributed, doctrine reasoners | `worstcase` (default, S6-4) | reaches 1.2 m in ~3400 | brake-locks at the destination |
 
-- Chat health reports simulation API online.
-- `status` payload includes `boundaries` and `mission_end`.
-- Simulation service responds without timeout.
+The last row is the Stage 6 liveness cost of the sound separation clause: once the formation
+tightens, pairs closer than `d_min + v_max·dt = 1.15 m` cannot admit any command and brake. The
+swarm has arrived by any practical reading; Ep1's completion check (`centroid < 1 m`) is what does not
+fire. Switch the clause in the Reasoning section of the dashboard if you want the run to end on its own.
 
-## First guided mission in the GUI
+Two things that are measured behaviour, not bugs in your setup:
 
-1. Open `http://localhost:5000`.
-2. In the right panel, choose formation/path/comm settings.
-3. Press Start simulation.
-4. Watch:
-   - agent motion in 3D,
-   - jamming/spoofing overlays,
-   - attack metrics and protocol stats panels.
-5. Toggle:
-   - crypto authentication,
-   - LLM assistance,
-   - path/formation algorithms.
+- **The `high_jam` stall.** With a `high_jam` zone on the path (Stage 6's C1 arm, not the default
+  scene) the inherited controller makes almost no progress: it will not trade link quality for
+  distance at the jamming boundary. That is the reason Ep2 exists.
+- **The brake at the destination** described above.
 
-This gives a baseline feel for how attacks and countermeasures affect mission success.
-
-## First custom script (live with GUI)
-
-Keep `swarm-squad-ep1` running, then run a script in a second terminal.
-
-Create `student_live_demo.py`:
-
-```python
-from swarm_squad_ep1.client import SwarmSquadClient
-
-client = SwarmSquadClient()
-
-client.reset_simulation()
-client.set_algorithm(formation="communication_aware", path_algorithm="theta_star")
-client.clear_jamming_zones()
-client.clear_spoofing_zones()
-client.add_jamming_zone(center=(10, 45, 10), radius=16, jam_type="high_jam")
-client.set_crypto_auth(True, algorithm="hmac_sha256")
-client.set_llm_assistance(True)
-client.start_simulation()
-
-print(client.simulation_state())
-```
-
-Run it:
-
-```bash
-uv run python student_live_demo.py
-```
-
-Expected result:
-
-- Your script updates the running backend.
-- GUI immediately reflects changed zones/algorithm/state.
-
-For the full phased script that covers all major knobs (agents, zones, comm model,
-custom path, custom crypto, LLM toggle, metrics, cleanup), run:
-
-```bash
-uv run python examples/ep1_custom_control_loop.py
-```
-
-Related docs:
-
-- `docs/script-customization.md`
-- `docs/client-api-reference.md`
-
-## Fast validation commands
-
-```bash
-uv run pytest -q
-uv run swarm-squad-ep1 -h
-uv run swarm-squad-ep1 research smoke
-```
-
-## Where to go next
-
-- GUI track student assignment: `docs/assignment-gui-student.md`
-- GUI track teacher manual: `docs/assignment-gui-teacher.md`
-- Python track student assignment: `docs/assignment-python-student.md`
-- Python track teacher manual: `docs/assignment-python-teacher.md`
-- GUI quick start: `docs/getting-started-gui.md`
-- Python quick start: `docs/getting-started-python.md`
-- Runtime and command modes: `docs/runtime-and-cli.md`
-- Script cookbook and API usage patterns: `docs/script-customization.md`
-- Troubleshooting by symptoms: `docs/troubleshooting.md`
-- Full architecture and references:
-  - `docs/system-overview.md`
-  - `docs/client-api-reference.md`
-  - `docs/algorithms-and-threat-model.md`
-  - `docs/research-harness.md`
+See the honest-limits section of [`domain/CONTEXT.md`](domain/CONTEXT.md).

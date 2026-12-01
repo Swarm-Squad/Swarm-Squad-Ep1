@@ -3,6 +3,8 @@ Simulation API - FastAPI endpoints for Swarm Squad simulation state.
 """
 
 import asyncio
+import math
+import os
 import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime
@@ -50,6 +52,8 @@ from swarm_squad_ep1.config import (
     NUM_AGENTS,
     PHANTOM_COUNT,
     POSITION_FALSIFICATION_MAGNITUDE,
+    SIM_DT,
+    UPDATE_FREQ,
     X_RANGE,
     Y_RANGE,
     Z_RANGE,
@@ -57,13 +61,22 @@ from swarm_squad_ep1.config import (
     get_initial_spoofing_zones,
     print_config,
 )
-from swarm_squad_ep1.simulation.agents import AgentState, init_agents
+from swarm_squad_ep1.simulation.agents import (
+    AgentState,
+    central_blender_separates,
+    enforce_separation,
+    init_agents,
+)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """FastAPI lifespan hook for startup initialization."""
     await _initialize_simulation_state()
+    if os.getenv("SWARM_SQUAD_CONTESTED") == "1":
+        from swarm_squad_ep2.sim_api import apply_contested_scene
+
+        apply_contested_scene()
     yield
 
 
@@ -87,6 +100,13 @@ jamming_zones: dict[str, JammingZone] = {}
 # Simulation control state
 simulation_running: bool = False
 simulation_task: Optional[asyncio.Task] = None
+
+# Wall-clock speed multiplier for the live loop. 1.0 ticks at UPDATE_FREQ; larger values
+# tick faster; SPEED_MAX drops the pacing sleep entirely. The integration step SIM_DT is
+# unchanged by speed, so the physics is identical at every setting.
+SPEED_MAX = 0.0  # sentinel: "as fast as the machine allows"
+SPEED_PRESETS: tuple[float, ...] = (0.5, 1.0, 2.0, 4.0, SPEED_MAX)
+simulation_speed: float = 1.0
 
 # LLM assistance state (from config, defaults to True)
 llm_assistance_enabled: bool = LLM_ASSISTANCE_ENABLED
@@ -1485,14 +1505,33 @@ async def update_algorithm(config: dict[str, Any]):
 
 @app.post("/simulation/stop")
 async def stop_simulation():
-    """Stop autonomous simulation."""
+    """Stop autonomous simulation and wait for its results to be finalized.
+
+    The loop only computes duration and the run averages after it observes the
+    flag, so returning immediately lets a client read a half-written result and
+    report a finished run as still in progress.
+    """
     global simulation_running
 
+    was_running = simulation_running
     simulation_running = False
+
+    finalized = not was_running
+    if was_running:
+        # The loop ticks at 100 ms; bound the wait so stop can never hang.
+        for _ in range(50):
+            await asyncio.sleep(0.05)
+            if simulation_results.get("completed"):
+                finalized = True
+                break
 
     print("[SIM API] Simulation stopped")
 
-    return {"success": True, "message": "Simulation stopped"}
+    return {
+        "success": True,
+        "message": "Simulation stopped",
+        "results_finalized": finalized,
+    }
 
 
 @app.post("/simulation/reset")
@@ -1559,6 +1598,11 @@ async def reset_simulation():
     print(
         f"[SIM API] Simulation reset (reloaded {len(jamming_zones)} jamming + {len(spoofing_zones)} spoofing zones)"
     )
+
+    if os.getenv("SWARM_SQUAD_CONTESTED") == "1":
+        from swarm_squad_ep2.sim_api import apply_contested_scene
+
+        apply_contested_scene()
 
     return {"success": True, "message": "Simulation reset"}
 
@@ -1757,6 +1801,10 @@ async def run_simulation_loop(destination: list[float]):
     llm_controller = get_llm_controller()
     step_count = 0
 
+    # A replan must never stall the vehicles in the live loop (rule R1: L1 does not wait).
+    # Headless experiments leave this off so their runs stay step-for-step reproducible.
+    controller.async_planning = True
+
     # MAVLink pipeline references
     bus = get_mavlink_bus() if mavlink_enabled else None
     crypto = get_crypto_auth() if mavlink_enabled else None
@@ -1788,6 +1836,14 @@ async def run_simulation_loop(destination: list[float]):
                     bus.get_messages(), spoof_list, agent_pos
                 )
                 bus.set_messages(spoofed_messages)
+                if (
+                    crypto
+                    and crypto.enabled
+                    and any(getattr(zone, "insider_id", None) for zone in spoof_list)
+                ):
+                    from swarm_squad_ep1.algo.spoofing import resign_insider
+
+                    resign_insider(crypto, bus.get_messages())
 
             # 3. Packet loss (tied to existing comm quality / jamming)
             comm_quals = {
@@ -1811,7 +1867,7 @@ async def run_simulation_loop(destination: list[float]):
                 agents=agent_states,
                 destination=tuple(destination),
                 jamming_zones=zones_list,
-                dt=0.1,
+                dt=SIM_DT,
                 perceived_positions=perceived_positions,
             )
         except Exception as exc:
@@ -1891,6 +1947,32 @@ async def run_simulation_loop(destination: list[float]):
                         print(
                             f"[LLM] Applied guidance to {agent_id}: {guidance.reasoning[:50]}..."
                         )
+
+        # Central mode shares one waypoint after formation convergence, and the
+        # formation term vanishes as vehicles meet, so they otherwise occupy one
+        # point. The distributed plane already gated its command; do not rewrite it.
+        if central_blender_separates(llm_controller):
+            proposed = {
+                aid: [float(p) for p in cmd.target_position]
+                for aid, cmd in commands.items()
+                if cmd.target_position and aid not in llm_targets
+            }
+            separated = enforce_separation(
+                proposed,
+                min_spacing=float(getattr(controller, "spacing", 5.0)),
+                max_step=SIM_DT * 2.0,
+            )
+            for aid, pos in separated.items():
+                cmd = commands[aid]
+                current = agent_states[aid].position
+                cmd.target_position = [float(p) for p in pos]
+                if SIM_DT > 0:
+                    cmd.velocity = [
+                        (pos[i] - float(current[i])) / SIM_DT for i in range(3)
+                    ]
+                    vx, vy = cmd.velocity[0], cmd.velocity[1]
+                    if abs(vx) > 0.01 or abs(vy) > 0.01:
+                        cmd.heading = math.atan2(vy, vx)
 
         # Apply commands - ensure Python native types
         for agent_id, cmd in commands.items():
@@ -1986,10 +2068,53 @@ async def run_simulation_loop(destination: list[float]):
                 simulation_running = False
                 break
 
-        await asyncio.sleep(0.1)  # 100ms update rate
+        await asyncio.sleep(_tick_seconds())
 
     # Finalize results when simulation ends
     _finalize_simulation_results()
+
+
+def _tick_seconds() -> float:
+    """Pacing sleep for one loop iteration at the current speed."""
+    if simulation_speed == SPEED_MAX:
+        return 0.0  # yield to the event loop, otherwise run flat out
+    return 1.0 / (UPDATE_FREQ * max(0.05, simulation_speed))
+
+
+def _speed_payload() -> dict[str, Any]:
+    return {
+        "speed": simulation_speed,
+        "label": "max" if simulation_speed == SPEED_MAX else f"{simulation_speed:g}x",
+        "presets": [
+            {"value": v, "label": "max" if v == SPEED_MAX else f"{v:g}x"}
+            for v in SPEED_PRESETS
+        ],
+        "tick_seconds": _tick_seconds(),
+        "sim_dt": SIM_DT,
+    }
+
+
+@app.get("/simulation/speed")
+async def get_simulation_speed():
+    return _speed_payload()
+
+
+@app.post("/simulation/speed")
+async def set_simulation_speed(data: dict[str, Any]):
+    """Set the wall-clock speed multiplier. ``0`` or ``"max"`` removes pacing altogether."""
+    global simulation_speed
+    raw = data.get("speed", 1.0)
+    if isinstance(raw, str) and raw.strip().lower() == "max":
+        simulation_speed = SPEED_MAX
+    else:
+        try:
+            value = float(raw)
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=400, detail=f"invalid speed {raw!r}")
+        if value < 0:
+            raise HTTPException(status_code=400, detail="speed must be >= 0")
+        simulation_speed = SPEED_MAX if value == 0 else min(value, 64.0)
+    return {"success": True, **_speed_payload()}
 
 
 def _finalize_simulation_results():

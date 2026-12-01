@@ -35,6 +35,7 @@ research = [
 
 [project.scripts]
 swarm-squad-ep1 = "swarm_squad_ep1.cli:main"
+swarm-squad-ep2 = "swarm_squad_ep2.cli:main"
 
 [build-system]
 requires = ["hatchling"]
@@ -43,10 +44,12 @@ build-backend = "hatchling.build"
 [tool.hatch.build]
 include = [
     "src/swarm_squad_ep1/gui/static/**",
+    "src/swarm_squad_ep2/gui/static/**",
+    "src/swarm_squad_ep2/plane/*.json",
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/swarm_squad_ep1"]
+packages = ["src/swarm_squad_ep1", "src/swarm_squad_ep2"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
@@ -55,6 +58,7 @@ markers = [
     "integration: requires live local services (e.g., Qdrant/Ollama) to be available",
     "api: API contract and endpoint behavior tests",
     "frontend_contract: frontend bootstrap/static/API contract tests",
+    "research: paper-harness property suites with published trial counts (slower)",
 ]
 
 [tool.ruff]

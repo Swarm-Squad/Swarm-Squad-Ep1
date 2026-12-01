@@ -640,7 +640,15 @@ function updateVehicle(agentId, data) {
   // Update colors based on jammed status
   const body = vehicle.getObjectByName("body");
   const statusLight = vehicle.getObjectByName("statusLight");
-  const color = jammed ? CONFIG.colors.jammed : CONFIG.colors.clear;
+  // A host page may assign each vehicle its own colour (Ep2 does, so the scene, the rooms
+  // and the charts agree); jammed always wins.
+  const ownColor =
+    typeof window.vehicleColor === "function"
+      ? window.vehicleColor(agentId)
+      : null;
+  const color = jammed
+    ? CONFIG.colors.jammed
+    : (ownColor ?? CONFIG.colors.clear);
 
   try {
     if (body && body.material) body.material.color.setHex(color);
@@ -1035,6 +1043,12 @@ const SPOOF_COLORS = {
 function updateSpoofingZone(zoneId, zoneData) {
   const center = zoneData.center || [0, 0, 0];
   const radius = zoneData.radius || 10;
+  // A zone this large is the insider's key, not a place. The lie is the
+  // falsification line. Drawing the bubble would cover the whole flight.
+  if (radius > 150) {
+    if (spoofingZones[zoneId]) removeSpoofingZone(zoneId);
+    return;
+  }
   const spoofType = zoneData.spoof_type || "phantom";
   const color = SPOOF_COLORS[spoofType] || 0x9333ea;
 

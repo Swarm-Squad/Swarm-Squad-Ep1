@@ -11,6 +11,9 @@ Supports behavior-based obstacle avoidance as well as grid-based path planning
 algorithms from pathfinding3d.
 """
 
+import os
+import threading
+import time
 from typing import Optional
 
 import numpy as np
@@ -189,14 +192,16 @@ class UnifiedController(MultiVehicleController):
 
         # Get bounds from config if available
         try:
-            from swarm_squad_ep1.config import X_RANGE, Y_RANGE, Z_RANGE
+            from swarm_squad_ep1.config import VOXEL_SIZE, X_RANGE, Y_RANGE, Z_RANGE
 
             # Keep z bounds at 0 or above - vehicles shouldn't go underground
             bounds_min = [X_RANGE[0], Y_RANGE[0], max(0, Z_RANGE[0])]
             bounds_max = [X_RANGE[1], Y_RANGE[1], Z_RANGE[1]]
+            voxel_size = VOXEL_SIZE
         except ImportError:
             bounds_min = [-50, -50, 0]
             bounds_max = [50, 150, 50]
+            voxel_size = 5.0
 
         # Store bounds for position clamping
         self.bounds_min = np.array(bounds_min)
@@ -204,10 +209,18 @@ class UnifiedController(MultiVehicleController):
 
         self.path_planner = PathPlanner(
             algorithm=path_algorithm if path_algorithm != "direct" else "astar",
-            voxel_size=2.0,
+            voxel_size=voxel_size,
             bounds_min=bounds_min,
             bounds_max=bounds_max,
         )
+
+        # Asynchronous swarm-centre planning. Off by default so headless experiments stay
+        # step-for-step reproducible; the live loop turns it on so a replan never stalls
+        # the vehicles (they fly the previous path, or the destination, until it lands).
+        self.async_planning: bool = False
+        self._plan_thread: Optional[threading.Thread] = None
+        self._plan_requested_sig: Optional[tuple] = None
+        self._plan_retry_after: float = 0.0
         self.jamming_handler = JammingResponse()
 
         # V2V channel model (LOS/NLOS, path loss, fading)
@@ -281,6 +294,7 @@ class UnifiedController(MultiVehicleController):
         jamming_zones: list[JammingZone],
         dt: float = 0.1,
         perceived_positions: dict[str, list[float]] = None,
+        dropped_reporters: set[str] | None = None,
     ) -> dict[str, VehicleCommand]:
         """
         Compute movement commands for all agents using communication-aware formation control.
@@ -330,6 +344,22 @@ class UnifiedController(MultiVehicleController):
                 ]
             )
 
+        # A vehicle knows its own position. The radio report, including a
+        # re-signed lie, is what the other vehicles use until a drop.
+        reported = np.array(positions, dtype=float, copy=True)
+        for idx, aid in enumerate(agent_ids):
+            agent = agents[aid]
+            plant = (
+                agent.position
+                if hasattr(agent, "position")
+                else agent.get("position", [0, 0, 0])
+            )
+            positions[idx] = np.array(plant, dtype=float)
+
+        # A dropped report is not a neighbour. The reporter still flies from
+        # the plant position written above.
+        dropped = set(dropped_reporters or ())
+
         # =====================================================================
         # OBSTACLE VISIBILITY: Physical obstacles are visible, jamming is invisible
         # =====================================================================
@@ -368,16 +398,26 @@ class UnifiedController(MultiVehicleController):
                 for j in range(n):
                     if i == j:
                         continue
+                    # Receivers ignore a dropped reporter. The reporter still
+                    # hears everyone else, and still flies from its own plant.
+                    if (
+                        dropped
+                        and agent_ids[j] in dropped
+                        and agent_ids[i] not in dropped
+                    ):
+                        continue
 
-                    rij = calculate_distance(positions[i], positions[j])
+                    qi = positions[i]
+                    qj = reported[j]
+                    rij = calculate_distance(qi, qj)
 
                     # --- V2V Channel Model (realistic) or legacy aij*gij ---
                     if self.use_v2v_channel:
                         channel_quality = self._channel_model.compute_pairwise_quality(
                             i,
                             j,
-                            positions[i],
-                            positions[j],
+                            qi,
+                            qj,
                             positions,
                             obstacle_specs,
                         )
@@ -409,9 +449,8 @@ class UnifiedController(MultiVehicleController):
                         else:
                             rho_ij = 0
 
-                    # Direction vector
                     qi = positions[i]
-                    qj = positions[j]
+                    qj = reported[j]
                     if rij > 0:
                         eij = (qi - qj) / np.sqrt(rij)
                     else:
@@ -422,8 +461,8 @@ class UnifiedController(MultiVehicleController):
                     D_j = 1.0
                     for zone in jamming_zones:
                         if zone.active:
-                            D_i *= zone.get_degradation_factor(positions[i].tolist())
-                            D_j *= zone.get_degradation_factor(positions[j].tolist())
+                            D_i *= zone.get_degradation_factor(qi.tolist())
+                            D_j *= zone.get_degradation_factor(qj.tolist())
 
                     phi_rij = gij * aij * D_i * D_j
                     self._comm_matrix[i, j] = phi_rij
@@ -561,22 +600,27 @@ class UnifiedController(MultiVehicleController):
                 if needs_replan:
                     n_physical = len(visible_obstacles)
                     n_discovered = len(obstacles_for_planning) - n_physical
-                    print(
-                        f"[Controller] SWARM CENTER needs path planning, avoiding {n_physical} physical + {n_discovered} discovered obstacles"
-                    )
-                    # Plan ONE path from swarm center to destination
-                    path = self.path_planner.plan_path(
-                        start=swarm_center,
-                        goal=dest,
-                        agent_id="swarm_center",
-                        jamming_zones=obstacles_for_planning,
-                    )
-                    if path:
-                        print(
-                            f"[Controller] Planned swarm center path: {len(path)} waypoints"
+                    if self.async_planning:
+                        self._request_async_plan(
+                            swarm_center, dest, obstacles_for_planning
                         )
                     else:
-                        print("[Controller] FAILED to plan swarm center path")
+                        print(
+                            f"[Controller] SWARM CENTER needs path planning, avoiding {n_physical} physical + {n_discovered} discovered obstacles"
+                        )
+                        # Plan ONE path from swarm center to destination
+                        path = self.path_planner.plan_path(
+                            start=swarm_center,
+                            goal=dest,
+                            agent_id="swarm_center",
+                            jamming_zones=obstacles_for_planning,
+                        )
+                        if path:
+                            print(
+                                f"[Controller] Planned swarm center path: {len(path)} waypoints"
+                            )
+                        else:
+                            print("[Controller] FAILED to plan swarm center path")
 
         # =====================================================================
         # DESTINATION CONTROL (after formation converges)
@@ -615,7 +659,9 @@ class UnifiedController(MultiVehicleController):
                 # Combine obstacles the agent knows about:
                 # 1. Physical obstacles (always visible/known)
                 # 2. ALL discovered jamming zones from swarm (shared knowledge)
-                known_obstacles = list(visible_obstacles) + all_discovered_jamming
+                known_obstacles = list(visible_obstacles)
+                if getattr(self, "avoid_discovered", True):
+                    known_obstacles = known_obstacles + all_discovered_jamming
 
                 # =========================================================
                 # WAYPOINT-FOLLOWING FOR PATH PLANNING ALGORITHMS
@@ -746,6 +792,8 @@ class UnifiedController(MultiVehicleController):
             self._global_discovered_positions = set()
 
         for i, agent_id in enumerate(agent_ids):
+            if not getattr(self, "mark_discovered_jamming", True):
+                break
             current = self._agent_comm_quality.get(agent_id, 1.0)
 
             # Only detect after baseline is established (first N samples)
@@ -781,23 +829,49 @@ class UnifiedController(MultiVehicleController):
                         f"quality={current:.3f} (PT={self.PT:.3f})"
                     )
 
-                    # Mark a SMALL obstacle at detected position
-                    # The agent doesn't know the exact zone size/center, so we use a conservative estimate
-                    # IMPORTANT: Use small radius to avoid blocking paths - the obstacle is just a "waypoint"
-                    # indicating "jamming detected here", not the full zone
+                    # Default mark is a 5 m blob on the 20 m grid at the vehicle.
+                    # discover_true_zone records the jam the vehicle is actually inside.
                     import time
 
-                    estimated_obstacle = JammingZone(
-                        id=f"discovered_{agent_id}_{int(time.time() * 1000)}",
-                        center=positions[i].tolist(),  # 3D position where comm dropped
-                        radius=5.0,  # SMALL radius - just mark the detection point
-                        intensity=1.0,
-                        active=True,
-                        obstacle_type=ObstacleType.LOW_JAM,  # Comm degradation implies jamming
-                    )
-
-                    # Add to GLOBAL discovered positions
-                    self._global_discovered_positions.add(pos_rounded)
+                    true_zone = None
+                    if getattr(self, "discover_true_zone", False):
+                        for zone in jamming_zones:
+                            if (
+                                zone.active
+                                and zone.obstacle_type != ObstacleType.PHYSICAL
+                                and zone.is_in_jamming_field(positions[i].tolist())
+                            ):
+                                true_zone = zone
+                                break
+                        if (
+                            true_zone is None
+                            or true_zone.id in self._global_discovered_positions
+                        ):
+                            continue
+                    if true_zone is not None:
+                        estimated_obstacle = JammingZone(
+                            id=f"discovered_{true_zone.id}",
+                            center=list(true_zone.center),
+                            radius=true_zone.radius,
+                            intensity=true_zone.intensity,
+                            active=True,
+                            obstacle_type=getattr(
+                                self, "discover_as", true_zone.obstacle_type
+                            ),
+                            kappa_j=getattr(self, "discover_kappa", None),
+                        )
+                        pos_rounded = tuple(true_zone.center)
+                        self._global_discovered_positions.add(true_zone.id)
+                    else:
+                        estimated_obstacle = JammingZone(
+                            id=f"discovered_{agent_id}_{int(time.time() * 1000)}",
+                            center=positions[i].tolist(),
+                            radius=5.0,
+                            intensity=1.0,
+                            active=True,
+                            obstacle_type=ObstacleType.LOW_JAM,
+                        )
+                        self._global_discovered_positions.add(pos_rounded)
 
                     # Add to discovered obstacles for this agent
                     if agent_id not in self._discovered_obstacles:
@@ -1492,6 +1566,65 @@ class UnifiedController(MultiVehicleController):
         """Get communication quality for all agents."""
         return self._agent_comm_quality.copy()
 
+    # ------------------------------------------------------------------
+    # Asynchronous swarm-centre planning (live loop only)
+    # ------------------------------------------------------------------
+
+    def planning_in_flight(self) -> bool:
+        return self._plan_thread is not None and self._plan_thread.is_alive()
+
+    def _request_async_plan(
+        self,
+        start: np.ndarray,
+        goal: np.ndarray,
+        obstacles: list[JammingZone],
+    ) -> None:
+        """Plan the swarm-centre path on a worker thread.
+
+        The control loop keeps running on the previous path (or straight at the destination)
+        while the plan is computed. If the known-obstacle set changes while a plan is in
+        flight, the landed path is discarded so the next step requests a fresh one.
+        """
+        sig = tuple(sorted(zone.id for zone in obstacles))
+        self._plan_requested_sig = sig
+        if self.planning_in_flight():
+            return
+        # A failed plan leaves the path empty, which would re-request every step.
+        if time.monotonic() < self._plan_retry_after:
+            return
+
+        start = np.array(start, dtype=float)
+        goal = np.array(goal, dtype=float)
+        zones = list(obstacles)
+        planner = self.path_planner
+
+        def _run() -> None:
+            try:
+                path = planner.plan_path(
+                    start=start, goal=goal, agent_id="swarm_center", jamming_zones=zones
+                )
+            except (
+                Exception
+            ) as exc:  # pragma: no cover - planner failure is logged, not fatal
+                print(f"[Controller] async plan failed: {exc}")
+                self._plan_retry_after = time.monotonic() + 2.0
+                return
+            if not path:
+                self._plan_retry_after = time.monotonic() + 2.0
+            if self._plan_requested_sig != sig:
+                # Obstacles changed under us; this path avoids the wrong set.
+                planner.clear_path("swarm_center")
+                return
+            print(
+                f"[Controller] Async swarm center path landed: "
+                f"{len(path) if path else 0} waypoints, {len(zones)} obstacles"
+            )
+
+        self._plan_thread = threading.Thread(
+            target=_run, daemon=True, name="swarm-plan"
+        )
+        self._plan_thread.start()
+
     def get_path_for_agent(self, agent_id: str) -> Optional[list[list[float]]]:
         """Get recorded path for an agent."""
         return self._agent_paths.get(agent_id)
@@ -1697,6 +1830,10 @@ def get_controller() -> UnifiedController:
     global _controller
     if _controller is None:
         _controller = UnifiedController()
+        if os.getenv("SWARM_SQUAD_SKIRT") == "1":
+            # Ep2 flies the corrected Table V skirt: the real jam, then the plan.
+            _controller.discover_true_zone = True
+            _controller.avoid_discovered = False
     return _controller
 
 

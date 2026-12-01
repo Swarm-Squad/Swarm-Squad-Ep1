@@ -36,6 +36,9 @@ ENV/
 .env
 .env.local
 
+# Detached service pidfile and logs (swarm-squad-ep2 services --detach)
+.swarm-squad/
+
 # Docker volumes (created by docker-compose)
 pgdata/
 qdrant_data/
@@ -54,3 +57,4 @@ Thumbs.db
 
 paper/
 .cursor/
+.codegraph/

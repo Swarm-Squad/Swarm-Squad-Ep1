@@ -228,6 +228,24 @@ class V2VChannelModel:
             specs,
         )
 
+    def deterministic_received_power(self, pos_i, pos_j) -> float:
+        """Received power of the LOS budget between two true positions.
+
+        Geometric distance is used only inside this sensor. Callers that decide
+        whether a report is admissible must take the returned power, not the
+        distance. Shadow and small-scale fading are omitted here; they are the
+        tolerance on the inverse, frozen from ``sigma_los``.
+        """
+        p = self.params
+        d = float(
+            np.linalg.norm(
+                np.asarray(pos_j, dtype=float) - np.asarray(pos_i, dtype=float)
+            )
+        )
+        d_eff = max(d, p.d0)
+        pl = p.pl0 + 10.0 * p.n_los * np.log10(d_eff / p.d0)
+        return float(p.tx_power - pl)
+
     def get_link_states(self) -> dict[tuple[int, int], LinkState]:
         """Return cached link states for visualization."""
         return dict(self._link_states)

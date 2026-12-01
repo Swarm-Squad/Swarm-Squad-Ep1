@@ -29,6 +29,8 @@ class SpoofingZoneSpec:
     phantom_count: int = 2
     falsification_magnitude: float = 8.0
     coordinate_vector: tuple[float, float, float] = (10.0, 10.0, 0.0)
+    insider_id: Optional[str] = None
+    fixed_offset: Optional[tuple[float, float, float]] = None
 
 
 @dataclass
@@ -50,6 +52,19 @@ class Scenario:
     max_steps: int = 800
     dt: float = 0.5
     success_radius: float = 3.0
+    # TVT Algorithm 2 queries the supervisor every Δt steps. 1 keeps the
+    # historical harness behaviour of asking whenever assistance is needed.
+    llm_query_interval: int = 1
+    # Re-sign spoofed packets that still have the sender's key. HMAC then
+    # accepts a keyed insider and still drops a phantom, which has no key.
+    insider_resign: bool = False
+    # Paper blend bounds. None keeps the controller's current 0.15–0.35 weights.
+    blend_w_min: Optional[float] = None
+    blend_w_max: Optional[float] = None
+    # Section VI records the jam the vehicle is inside and follows that plan.
+    # Other scenarios keep the 5 m grid mark and the reactive shove.
+    discover_true_zone: bool = False
+    avoid_discovered: bool = True
 
     def to_dict(self) -> dict:
         return {
@@ -74,6 +89,12 @@ class Scenario:
             "max_steps": self.max_steps,
             "dt": self.dt,
             "success_radius": self.success_radius,
+            "llm_query_interval": self.llm_query_interval,
+            "insider_resign": self.insider_resign,
+            "blend_w_min": self.blend_w_min,
+            "blend_w_max": self.blend_w_max,
+            "discover_true_zone": self.discover_true_zone,
+            "avoid_discovered": self.avoid_discovered,
         }
 
 

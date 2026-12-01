@@ -1,0 +1,7 @@
+{
+  "git": "2d9e5810bc9f933b2a37a10acecb789e6d989c4e",
+  "sources_sha256": "44a1d13b0866ea875b551214ed456463daab08f39585ae3683aebc345939bd09",
+  "prompt_sha256": "c470e90088fbdf10b36226e7ba48fa155318b49b446de83166da8e17dd193569",
+  "model": "llama3.2:3b-instruct-q4_K_M",
+  "manifest_sha256": "731cb4ef3003217ca194d11f61f208776347a9e96d48ff3642ba6559190c0b74"
+}

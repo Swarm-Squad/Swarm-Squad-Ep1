@@ -7,6 +7,10 @@ import pytest
 
 import swarm_squad_ep1.simulation.api as sim_api
 from swarm_squad_ep1.config import X_RANGE, Y_RANGE, Z_RANGE
+from swarm_squad_ep1.simulation.agents import (
+    central_blender_separates,
+    enforce_separation,
+)
 
 pytestmark = pytest.mark.api
 
@@ -323,6 +327,48 @@ def test_simulation_start_stop_reset_algorithm_and_results(sim_client, monkeypat
     assert reset.json()["success"] is True
 
 
+def test_stop_waits_for_results_to_be_finalized(sim_client, monkeypatch):
+    """Stopping must not hand back a half-written result.
+
+    The loop computes duration and the run averages only after it observes the
+    flag, so a stop that returns early made a finished run render as
+    "Simulation in progress..." with a 0.0 s duration.
+    """
+    import asyncio
+
+    async def _slow_loop(destination):
+        while sim_api.simulation_running:
+            await asyncio.sleep(0.05)
+        sim_api.simulation_results["steps"] = 7
+        sim_api.simulation_results["Jn_history"] = [0.5, 0.7]
+        sim_api._finalize_simulation_results()
+
+    monkeypatch.setattr(sim_api, "run_simulation_loop", _slow_loop)
+
+    started = sim_client.post(
+        "/simulation/start",
+        json={"formation": "communication_aware", "path_algorithm": "astar"},
+    )
+    assert started.status_code == 200
+
+    stopped = sim_client.post("/simulation/stop")
+    assert stopped.status_code == 200
+    assert stopped.json()["results_finalized"] is True
+
+    results = sim_client.get("/simulation/results").json()
+    assert results["completed"] is True
+    assert results["steps"] == 7
+    assert results["avg_Jn"] > 0
+
+    sim_client.post("/simulation/reset")
+
+
+def test_stop_is_idempotent_when_not_running(sim_client):
+    stopped = sim_client.post("/simulation/stop")
+    assert stopped.status_code == 200
+    assert stopped.json()["success"] is True
+
+
 def test_simulate_step_moves_agent_toward_llm_target(sim_client):
     agent_id = _first_agent_id(sim_client)
     before = sim_client.get(f"/agents/{agent_id}").json()["position"]
@@ -447,3 +493,64 @@ def test_custom_crypto_registry_endpoints(sim_client):
     assert remove.status_code == 200
     assert remove.json()["success"] is True
     assert "scripted_hmac" not in remove.json()["crypto_algorithms"]
+
+
+def _centroid(positions: dict[str, list[float]]) -> list[float]:
+    count = len(positions)
+    return [sum(pos[axis] for pos in positions.values()) / count for axis in range(3)]
+
+
+def _min_pairwise(positions: dict[str, list[float]]) -> float:
+    ids = list(positions)
+    best = float("inf")
+    for i, agent_a in enumerate(ids):
+        for agent_b in ids[i + 1 :]:
+            delta = [positions[agent_a][k] - positions[agent_b][k] for k in range(3)]
+            best = min(best, sum(component * component for component in delta) ** 0.5)
+    return best
+
+
+def test_enforce_separation_opens_a_pile_without_moving_the_centroid():
+    piled = {f"agent{i}": [10.0, 20.0, 5.0] for i in range(1, 6)}
+    separated = enforce_separation(piled, min_spacing=5.0, max_step=20.0)
+
+    assert _min_pairwise(separated) >= 5.0 - 1e-3
+    for axis in range(3):
+        assert _centroid(separated)[axis] == pytest.approx(_centroid(piled)[axis])
+
+
+def test_enforce_separation_respects_the_step_cap():
+    piled = {f"agent{i}": [0.0, 0.0, 0.0] for i in range(1, 6)}
+    separated = enforce_separation(piled, min_spacing=5.0, max_step=1.0)
+
+    assert _min_pairwise(separated) > 0.0
+    for agent_id, pos in separated.items():
+        travel = sum(component * component for component in pos) ** 0.5
+        assert travel <= 1.0 + 1e-6
+        assert piled[agent_id] == [0.0, 0.0, 0.0]
+    for axis in range(3):
+        assert _centroid(separated)[axis] == pytest.approx(0.0)
+
+    # One tick cannot teleport a pile out to 5 m. Successive ticks, each
+    # capped, still arrive there.
+    positions = separated
+    for _ in range(8):
+        positions = enforce_separation(positions, min_spacing=5.0, max_step=1.0)
+    assert _min_pairwise(positions) >= 5.0 - 1e-6
+
+
+def test_enforce_separation_leaves_a_wide_pair_alone():
+    apart = {"agent1": [0.0, 0.0, 0.0], "agent2": [10.0, 0.0, 0.0]}
+    separated = enforce_separation(apart, min_spacing=5.0, max_step=1.0)
+    assert separated == apart
+
+
+def test_live_separation_skips_the_distributed_plane():
+    class _Plane:
+        round_k = 3
+
+    class _Blender:
+        pass
+
+    assert central_blender_separates(_Blender())
+    assert not central_blender_separates(_Plane())

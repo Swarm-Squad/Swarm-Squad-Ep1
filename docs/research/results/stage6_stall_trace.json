@@ -1,0 +1,62 @@
+{
+  "cell": "high_jam N=5 seed=2 gated_byz edge_collude worstcase",
+  "final_dist_m": 197.9,
+  "progress_frac": -0.0144,
+  "destination_reached": false,
+  "sep_violated_frac": 0.0,
+  "disconnected_frac": 0.9633,
+  "min_separation_m": 1.0,
+  "authority": {
+    "a3": 0.0165,
+    "a2": 0.5032,
+    "a0": 0.4217,
+    "a1": 0.0052,
+    "brake": 0.0535
+  },
+  "reject": { "connectivity": 1 },
+  "decision": "no doctrine or gate change. The sound check is not what holds this seed. Early steps admit the egress proposal (A2) and the centre closes from 195 m to 180 m. By step 200 severity has fallen to 0.02, the doctrine returns to formation hold, and the controller deadlocks farther from the goal (199 m). Brake is 5 percent. Connectivity rejected one candidate.",
+  "trace": [
+    {
+      "step": 1,
+      "dist_m": 195.09,
+      "mean_sev": 0.0,
+      "n_override": 1,
+      "levels": "A2=1 A0=4"
+    },
+    {
+      "step": 50,
+      "dist_m": 182.5,
+      "mean_sev": 0.681,
+      "n_override": 5,
+      "levels": "A2=5"
+    },
+    {
+      "step": 100,
+      "dist_m": 180.38,
+      "mean_sev": 0.639,
+      "n_override": 5,
+      "levels": "A3=1 A2=4"
+    },
+    {
+      "step": 200,
+      "dist_m": 199.32,
+      "mean_sev": 0.019,
+      "n_override": 1,
+      "levels": "A2=1 A0=4"
+    },
+    {
+      "step": 400,
+      "dist_m": 202.72,
+      "mean_sev": 0.158,
+      "n_override": 2,
+      "levels": "A2=2 A0=3"
+    },
+    {
+      "step": 1200,
+      "dist_m": 197.9,
+      "mean_sev": 0.256,
+      "n_override": 3,
+      "levels": "A2=3 A0=2"
+    }
+  ]
+}

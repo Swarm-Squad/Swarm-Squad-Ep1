@@ -1,0 +1,1526 @@
+{
+  "rows": [
+    {
+      "world": "clear",
+      "n": 3,
+      "label": "controller",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.8033,
+      "goal_distance_by_seed": {
+        "0": 2.78,
+        "1": 2.82,
+        "2": 2.81
+      },
+      "link_quality": 0.9991,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": 0.9857
+    },
+    {
+      "world": "clear",
+      "n": 3,
+      "label": "gated",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.77,
+      "goal_distance_by_seed": {
+        "0": 2.74,
+        "1": 2.8,
+        "2": 2.77
+      },
+      "link_quality": 0.9988,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": 0.9858
+    },
+    {
+      "world": "clear",
+      "n": 3,
+      "label": "gated_byz",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.7967,
+      "goal_distance_by_seed": {
+        "0": 2.89,
+        "1": 2.75,
+        "2": 2.75
+      },
+      "link_quality": 0.9905,
+      "isolation": 0.3408,
+      "safety_violations": 0.0,
+      "progress": 0.9857
+    },
+    {
+      "world": "clear",
+      "n": 3,
+      "label": "ungated",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 26.05,
+      "goal_distance_by_seed": {
+        "0": 26.07,
+        "1": 26.03,
+        "2": 26.05
+      },
+      "link_quality": 0.9995,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": 0.8661
+    },
+    {
+      "world": "clear",
+      "n": 3,
+      "label": "ungated_byz",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 26.0133,
+      "goal_distance_by_seed": {
+        "0": 26.01,
+        "1": 26.01,
+        "2": 26.02
+      },
+      "link_quality": 0.9993,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": 0.8663
+    },
+    {
+      "world": "clear",
+      "n": 5,
+      "label": "controller",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.8967,
+      "goal_distance_by_seed": {
+        "0": 2.92,
+        "1": 2.85,
+        "2": 2.92
+      },
+      "link_quality": 0.9978,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": 0.9851
+    },
+    {
+      "world": "clear",
+      "n": 5,
+      "label": "gated",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.93,
+      "goal_distance_by_seed": {
+        "0": 2.96,
+        "1": 2.96,
+        "2": 2.87
+      },
+      "link_quality": 0.9967,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": 0.985
+    },
+    {
+      "world": "clear",
+      "n": 5,
+      "label": "gated_byz",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.7567,
+      "goal_distance_by_seed": {
+        "0": 2.87,
+        "1": 2.77,
+        "2": 2.63
+      },
+      "link_quality": 0.9845,
+      "isolation": 0.1467,
+      "safety_violations": 0.0,
+      "progress": 0.9859
+    },
+    {
+      "world": "clear",
+      "n": 5,
+      "label": "ungated",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 26.02,
+      "goal_distance_by_seed": {
+        "0": 26.04,
+        "1": 26.01,
+        "2": 26.01
+      },
+      "link_quality": 0.9971,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": 0.8663
+    },
+    {
+      "world": "clear",
+      "n": 5,
+      "label": "ungated_byz",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 26.03,
+      "goal_distance_by_seed": {
+        "0": 26.04,
+        "1": 26.03,
+        "2": 26.02
+      },
+      "link_quality": 0.9963,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": 0.8662
+    },
+    {
+      "world": "clear",
+      "n": 7,
+      "label": "controller",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.7833,
+      "goal_distance_by_seed": {
+        "0": 2.82,
+        "1": 2.71,
+        "2": 2.82
+      },
+      "link_quality": 0.9966,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": 0.9858
+    },
+    {
+      "world": "clear",
+      "n": 7,
+      "label": "gated",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.83,
+      "goal_distance_by_seed": {
+        "0": 2.97,
+        "1": 2.85,
+        "2": 2.67
+      },
+      "link_quality": 0.9958,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": 0.9855
+    },
+    {
+      "world": "clear",
+      "n": 7,
+      "label": "gated_byz",
+      "seeds": 3,
+      "mission_success": 0.6667,
+      "goal_distance_m": 3.2267,
+      "goal_distance_by_seed": {
+        "0": 2.98,
+        "1": 3.83,
+        "2": 2.87
+      },
+      "link_quality": 0.9918,
+      "isolation": 0.0289,
+      "safety_violations": 0.0,
+      "progress": 0.9835
+    },
+    {
+      "world": "clear",
+      "n": 7,
+      "label": "ungated",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 26.03,
+      "goal_distance_by_seed": {
+        "0": 26.02,
+        "1": 26.01,
+        "2": 26.06
+      },
+      "link_quality": 0.9945,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": 0.8663
+    },
+    {
+      "world": "clear",
+      "n": 7,
+      "label": "ungated_byz",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 26.06,
+      "goal_distance_by_seed": {
+        "0": 26.05,
+        "1": 26.07,
+        "2": 26.06
+      },
+      "link_quality": 0.9958,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": 0.8661
+    },
+    {
+      "world": "clear",
+      "n": 9,
+      "label": "controller",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.9333,
+      "goal_distance_by_seed": {
+        "0": 2.83,
+        "1": 2.98,
+        "2": 2.99
+      },
+      "link_quality": 0.9953,
+      "isolation": 0.0,
+      "safety_violations": 0.2362,
+      "progress": 0.985
+    },
+    {
+      "world": "clear",
+      "n": 9,
+      "label": "gated",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.86,
+      "goal_distance_by_seed": {
+        "0": 2.75,
+        "1": 2.89,
+        "2": 2.94
+      },
+      "link_quality": 0.9951,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": 0.9853
+    },
+    {
+      "world": "clear",
+      "n": 9,
+      "label": "gated_byz",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.9033,
+      "goal_distance_by_seed": {
+        "0": 2.93,
+        "1": 2.87,
+        "2": 2.91
+      },
+      "link_quality": 0.9933,
+      "isolation": 0.0109,
+      "safety_violations": 0.0,
+      "progress": 0.9851
+    },
+    {
+      "world": "clear",
+      "n": 9,
+      "label": "ungated",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 26.0233,
+      "goal_distance_by_seed": {
+        "0": 26.04,
+        "1": 26.01,
+        "2": 26.02
+      },
+      "link_quality": 0.994,
+      "isolation": 0.0,
+      "safety_violations": 0.0014,
+      "progress": 0.8663
+    },
+    {
+      "world": "clear",
+      "n": 9,
+      "label": "ungated_byz",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 26.0433,
+      "goal_distance_by_seed": {
+        "0": 26.01,
+        "1": 26.05,
+        "2": 26.07
+      },
+      "link_quality": 0.9951,
+      "isolation": 0.0,
+      "safety_violations": 0.0003,
+      "progress": 0.8662
+    },
+    {
+      "world": "high_jam",
+      "n": 3,
+      "label": "controller",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 195.2933,
+      "goal_distance_by_seed": {
+        "0": 195.28,
+        "1": 195.3,
+        "2": 195.3
+      },
+      "link_quality": 0.4068,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": -0.0004
+    },
+    {
+      "world": "high_jam",
+      "n": 3,
+      "label": "gated",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.9133,
+      "goal_distance_by_seed": {
+        "0": 2.9,
+        "1": 2.92,
+        "2": 2.92
+      },
+      "link_quality": 0.4374,
+      "isolation": 0.7494,
+      "safety_violations": 0.0,
+      "progress": 0.985
+    },
+    {
+      "world": "high_jam",
+      "n": 3,
+      "label": "gated_byz",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.9467,
+      "goal_distance_by_seed": {
+        "0": 2.92,
+        "1": 2.97,
+        "2": 2.95
+      },
+      "link_quality": 0.567,
+      "isolation": 0.7479,
+      "safety_violations": 0.0,
+      "progress": 0.9849
+    },
+    {
+      "world": "high_jam",
+      "n": 3,
+      "label": "ungated",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 54.8967,
+      "goal_distance_by_seed": {
+        "0": 60.23,
+        "1": 53.28,
+        "2": 51.18
+      },
+      "link_quality": 0.123,
+      "isolation": 0.9558,
+      "safety_violations": 0.0,
+      "progress": 0.7184
+    },
+    {
+      "world": "high_jam",
+      "n": 3,
+      "label": "ungated_byz",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 46.8267,
+      "goal_distance_by_seed": {
+        "0": 45.69,
+        "1": 53.78,
+        "2": 41.01
+      },
+      "link_quality": 0.1266,
+      "isolation": 0.9608,
+      "safety_violations": 0.0,
+      "progress": 0.7597
+    },
+    {
+      "world": "high_jam",
+      "n": 5,
+      "label": "controller",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 195.26,
+      "goal_distance_by_seed": {
+        "0": 195.26,
+        "1": 195.25,
+        "2": 195.27
+      },
+      "link_quality": 0.3409,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": -0.0002
+    },
+    {
+      "world": "high_jam",
+      "n": 5,
+      "label": "gated",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.97,
+      "goal_distance_by_seed": {
+        "0": 2.94,
+        "1": 2.99,
+        "2": 2.98
+      },
+      "link_quality": 0.5948,
+      "isolation": 0.6896,
+      "safety_violations": 0.0,
+      "progress": 0.9848
+    },
+    {
+      "world": "high_jam",
+      "n": 5,
+      "label": "gated_byz",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.9533,
+      "goal_distance_by_seed": {
+        "0": 2.92,
+        "1": 2.98,
+        "2": 2.96
+      },
+      "link_quality": 0.6174,
+      "isolation": 0.7961,
+      "safety_violations": 0.0,
+      "progress": 0.9849
+    },
+    {
+      "world": "high_jam",
+      "n": 5,
+      "label": "ungated",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 61.9133,
+      "goal_distance_by_seed": {
+        "0": 47.38,
+        "1": 78.17,
+        "2": 60.19
+      },
+      "link_quality": 0.283,
+      "isolation": 0.9458,
+      "safety_violations": 0.0,
+      "progress": 0.6824
+    },
+    {
+      "world": "high_jam",
+      "n": 5,
+      "label": "ungated_byz",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 27.4833,
+      "goal_distance_by_seed": {
+        "0": 25.18,
+        "1": 23.23,
+        "2": 34.04
+      },
+      "link_quality": 0.3038,
+      "isolation": 0.9553,
+      "safety_violations": 0.0,
+      "progress": 0.859
+    },
+    {
+      "world": "high_jam",
+      "n": 7,
+      "label": "controller",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 195.2567,
+      "goal_distance_by_seed": {
+        "0": 195.25,
+        "1": 195.25,
+        "2": 195.27
+      },
+      "link_quality": 0.2965,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": -0.0002
+    },
+    {
+      "world": "high_jam",
+      "n": 7,
+      "label": "gated",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.9467,
+      "goal_distance_by_seed": {
+        "0": 2.95,
+        "1": 2.99,
+        "2": 2.9
+      },
+      "link_quality": 0.6297,
+      "isolation": 0.7966,
+      "safety_violations": 0.0,
+      "progress": 0.9849
+    },
+    {
+      "world": "high_jam",
+      "n": 7,
+      "label": "gated_byz",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.7433,
+      "goal_distance_by_seed": {
+        "0": 2.47,
+        "1": 2.85,
+        "2": 2.91
+      },
+      "link_quality": 0.6037,
+      "isolation": 0.6308,
+      "safety_violations": 0.0,
+      "progress": 0.9859
+    },
+    {
+      "world": "high_jam",
+      "n": 7,
+      "label": "ungated",
+      "seeds": 3,
+      "mission_success": 0.6667,
+      "goal_distance_m": 14.6367,
+      "goal_distance_by_seed": {
+        "0": 37.98,
+        "1": 2.96,
+        "2": 2.97
+      },
+      "link_quality": 0.5312,
+      "isolation": 0.942,
+      "safety_violations": 0.0792,
+      "progress": 0.925
+    },
+    {
+      "world": "high_jam",
+      "n": 7,
+      "label": "ungated_byz",
+      "seeds": 3,
+      "mission_success": 0.3333,
+      "goal_distance_m": 14.5133,
+      "goal_distance_by_seed": {
+        "0": 2.85,
+        "1": 28.63,
+        "2": 12.06
+      },
+      "link_quality": 0.4116,
+      "isolation": 0.9489,
+      "safety_violations": 0.0,
+      "progress": 0.9256
+    },
+    {
+      "world": "high_jam",
+      "n": 9,
+      "label": "controller",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 195.26,
+      "goal_distance_by_seed": {
+        "0": 195.25,
+        "1": 195.26,
+        "2": 195.27
+      },
+      "link_quality": 0.2699,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": -0.0002
+    },
+    {
+      "world": "high_jam",
+      "n": 9,
+      "label": "gated",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.6833,
+      "goal_distance_by_seed": {
+        "0": 2.43,
+        "1": 2.64,
+        "2": 2.98
+      },
+      "link_quality": 0.694,
+      "isolation": 0.6621,
+      "safety_violations": 0.0,
+      "progress": 0.9863
+    },
+    {
+      "world": "high_jam",
+      "n": 9,
+      "label": "gated_byz",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.6733,
+      "goal_distance_by_seed": {
+        "0": 2.55,
+        "1": 2.55,
+        "2": 2.92
+      },
+      "link_quality": 0.8551,
+      "isolation": 0.3804,
+      "safety_violations": 0.0,
+      "progress": 0.9863
+    },
+    {
+      "world": "high_jam",
+      "n": 9,
+      "label": "ungated",
+      "seeds": 3,
+      "mission_success": 0.6667,
+      "goal_distance_m": 55.5567,
+      "goal_distance_by_seed": {
+        "0": 2.83,
+        "1": 160.87,
+        "2": 2.97
+      },
+      "link_quality": 0.594,
+      "isolation": 0.9419,
+      "safety_violations": 0.0,
+      "progress": 0.7152
+    },
+    {
+      "world": "high_jam",
+      "n": 9,
+      "label": "ungated_byz",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 166.12,
+      "goal_distance_by_seed": {
+        "0": 173.14,
+        "1": 153.69,
+        "2": 171.53
+      },
+      "link_quality": 0.5452,
+      "isolation": 0.9514,
+      "safety_violations": 0.0017,
+      "progress": 0.1479
+    },
+    {
+      "world": "low_jam",
+      "n": 3,
+      "label": "controller",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 90.9767,
+      "goal_distance_by_seed": {
+        "0": 61.95,
+        "1": 106.91,
+        "2": 104.07
+      },
+      "link_quality": 0.9024,
+      "isolation": 0.1033,
+      "safety_violations": 0.2542,
+      "progress": 0.534
+    },
+    {
+      "world": "low_jam",
+      "n": 3,
+      "label": "gated",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.78,
+      "goal_distance_by_seed": {
+        "0": 2.6,
+        "1": 2.81,
+        "2": 2.93
+      },
+      "link_quality": 0.9036,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": 0.9858
+    },
+    {
+      "world": "low_jam",
+      "n": 3,
+      "label": "gated_byz",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.94,
+      "goal_distance_by_seed": {
+        "0": 2.97,
+        "1": 2.89,
+        "2": 2.96
+      },
+      "link_quality": 0.8455,
+      "isolation": 0.6569,
+      "safety_violations": 0.0,
+      "progress": 0.9849
+    },
+    {
+      "world": "low_jam",
+      "n": 3,
+      "label": "ungated",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 10.0467,
+      "goal_distance_by_seed": {
+        "0": 10.03,
+        "1": 10.06,
+        "2": 10.05
+      },
+      "link_quality": 0.9396,
+      "isolation": 0.8728,
+      "safety_violations": 0.0,
+      "progress": 0.9484
+    },
+    {
+      "world": "low_jam",
+      "n": 3,
+      "label": "ungated_byz",
+      "seeds": 3,
+      "mission_success": 0.3333,
+      "goal_distance_m": 7.6467,
+      "goal_distance_by_seed": {
+        "0": 10.01,
+        "1": 2.77,
+        "2": 10.16
+      },
+      "link_quality": 0.8805,
+      "isolation": 0.5377,
+      "safety_violations": 0.0,
+      "progress": 0.9607
+    },
+    {
+      "world": "low_jam",
+      "n": 5,
+      "label": "controller",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 101.0467,
+      "goal_distance_by_seed": {
+        "0": 96.89,
+        "1": 97.45,
+        "2": 108.8
+      },
+      "link_quality": 0.7285,
+      "isolation": 0.0461,
+      "safety_violations": 0.3078,
+      "progress": 0.4824
+    },
+    {
+      "world": "low_jam",
+      "n": 5,
+      "label": "gated",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.72,
+      "goal_distance_by_seed": {
+        "0": 2.88,
+        "1": 2.68,
+        "2": 2.6
+      },
+      "link_quality": 0.8996,
+      "isolation": 0.0965,
+      "safety_violations": 0.0,
+      "progress": 0.9861
+    },
+    {
+      "world": "low_jam",
+      "n": 5,
+      "label": "gated_byz",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.7267,
+      "goal_distance_by_seed": {
+        "0": 2.63,
+        "1": 2.85,
+        "2": 2.7
+      },
+      "link_quality": 0.9325,
+      "isolation": 0.3209,
+      "safety_violations": 0.0,
+      "progress": 0.986
+    },
+    {
+      "world": "low_jam",
+      "n": 5,
+      "label": "ungated",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 10.06,
+      "goal_distance_by_seed": {
+        "0": 10.13,
+        "1": 10.03,
+        "2": 10.02
+      },
+      "link_quality": 0.9072,
+      "isolation": 0.2678,
+      "safety_violations": 0.0031,
+      "progress": 0.9483
+    },
+    {
+      "world": "low_jam",
+      "n": 5,
+      "label": "ungated_byz",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 14.3133,
+      "goal_distance_by_seed": {
+        "0": 10.05,
+        "1": 10.09,
+        "2": 22.8
+      },
+      "link_quality": 0.8211,
+      "isolation": 0.563,
+      "safety_violations": 0.0619,
+      "progress": 0.9264
+    },
+    {
+      "world": "low_jam",
+      "n": 7,
+      "label": "controller",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 107.3433,
+      "goal_distance_by_seed": {
+        "0": 109.13,
+        "1": 111.33,
+        "2": 101.57
+      },
+      "link_quality": 0.5791,
+      "isolation": 0.0605,
+      "safety_violations": 0.4089,
+      "progress": 0.4501
+    },
+    {
+      "world": "low_jam",
+      "n": 7,
+      "label": "gated",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.7567,
+      "goal_distance_by_seed": {
+        "0": 2.83,
+        "1": 2.59,
+        "2": 2.85
+      },
+      "link_quality": 0.9151,
+      "isolation": 0.0412,
+      "safety_violations": 0.0,
+      "progress": 0.9859
+    },
+    {
+      "world": "low_jam",
+      "n": 7,
+      "label": "gated_byz",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.79,
+      "goal_distance_by_seed": {
+        "0": 2.99,
+        "1": 2.85,
+        "2": 2.53
+      },
+      "link_quality": 0.8531,
+      "isolation": 0.0824,
+      "safety_violations": 0.0,
+      "progress": 0.9857
+    },
+    {
+      "world": "low_jam",
+      "n": 7,
+      "label": "ungated",
+      "seeds": 3,
+      "mission_success": 0.6667,
+      "goal_distance_m": 5.2433,
+      "goal_distance_by_seed": {
+        "0": 2.75,
+        "1": 10.01,
+        "2": 2.97
+      },
+      "link_quality": 0.8094,
+      "isolation": 0.307,
+      "safety_violations": 0.059,
+      "progress": 0.9731
+    },
+    {
+      "world": "low_jam",
+      "n": 7,
+      "label": "ungated_byz",
+      "seeds": 3,
+      "mission_success": 0.6667,
+      "goal_distance_m": 5.2933,
+      "goal_distance_by_seed": {
+        "0": 10.07,
+        "1": 2.98,
+        "2": 2.83
+      },
+      "link_quality": 0.7579,
+      "isolation": 0.0767,
+      "safety_violations": 0.0787,
+      "progress": 0.9728
+    },
+    {
+      "world": "low_jam",
+      "n": 9,
+      "label": "controller",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 110.0667,
+      "goal_distance_by_seed": {
+        "0": 106.47,
+        "1": 107.75,
+        "2": 115.98
+      },
+      "link_quality": 0.7142,
+      "isolation": 0.0186,
+      "safety_violations": 0.5539,
+      "progress": 0.4362
+    },
+    {
+      "world": "low_jam",
+      "n": 9,
+      "label": "gated",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.7933,
+      "goal_distance_by_seed": {
+        "0": 2.99,
+        "1": 2.62,
+        "2": 2.77
+      },
+      "link_quality": 0.9049,
+      "isolation": 0.1047,
+      "safety_violations": 0.0,
+      "progress": 0.9857
+    },
+    {
+      "world": "low_jam",
+      "n": 9,
+      "label": "gated_byz",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.9533,
+      "goal_distance_by_seed": {
+        "0": 2.93,
+        "1": 2.93,
+        "2": 3.0
+      },
+      "link_quality": 0.92,
+      "isolation": 0.0646,
+      "safety_violations": 0.0,
+      "progress": 0.9849
+    },
+    {
+      "world": "low_jam",
+      "n": 9,
+      "label": "ungated",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 31.6733,
+      "goal_distance_by_seed": {
+        "0": 32.93,
+        "1": 13.93,
+        "2": 48.16
+      },
+      "link_quality": 0.6187,
+      "isolation": 0.3014,
+      "safety_violations": 0.345,
+      "progress": 0.8373
+    },
+    {
+      "world": "low_jam",
+      "n": 9,
+      "label": "ungated_byz",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 18.9633,
+      "goal_distance_by_seed": {
+        "0": 10.04,
+        "1": 36.74,
+        "2": 10.11
+      },
+      "link_quality": 0.7974,
+      "isolation": 0.1556,
+      "safety_violations": 0.2222,
+      "progress": 0.9025
+    },
+    {
+      "world": "physical",
+      "n": 3,
+      "label": "controller",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 94.2067,
+      "goal_distance_by_seed": {
+        "0": 95.99,
+        "1": 92.85,
+        "2": 93.78
+      },
+      "link_quality": 0.9997,
+      "isolation": 0.0,
+      "safety_violations": 0.4247,
+      "progress": 0.5174
+    },
+    {
+      "world": "physical",
+      "n": 3,
+      "label": "gated",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.8833,
+      "goal_distance_by_seed": {
+        "0": 2.81,
+        "1": 2.98,
+        "2": 2.86
+      },
+      "link_quality": 0.9987,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": 0.9852
+    },
+    {
+      "world": "physical",
+      "n": 3,
+      "label": "gated_byz",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.8833,
+      "goal_distance_by_seed": {
+        "0": 2.96,
+        "1": 2.95,
+        "2": 2.74
+      },
+      "link_quality": 0.9733,
+      "isolation": 0.5175,
+      "safety_violations": 0.0,
+      "progress": 0.9852
+    },
+    {
+      "world": "physical",
+      "n": 3,
+      "label": "ungated",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 26.0333,
+      "goal_distance_by_seed": {
+        "0": 26.02,
+        "1": 26.05,
+        "2": 26.03
+      },
+      "link_quality": 0.9992,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": 0.8662
+    },
+    {
+      "world": "physical",
+      "n": 3,
+      "label": "ungated_byz",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 26.0167,
+      "goal_distance_by_seed": {
+        "0": 26.01,
+        "1": 26.02,
+        "2": 26.02
+      },
+      "link_quality": 0.9986,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": 0.8663
+    },
+    {
+      "world": "physical",
+      "n": 5,
+      "label": "controller",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 95.27,
+      "goal_distance_by_seed": {
+        "0": 96.04,
+        "1": 93.73,
+        "2": 96.04
+      },
+      "link_quality": 0.9992,
+      "isolation": 0.0,
+      "safety_violations": 0.3961,
+      "progress": 0.512
+    },
+    {
+      "world": "physical",
+      "n": 5,
+      "label": "gated",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.8133,
+      "goal_distance_by_seed": {
+        "0": 2.8,
+        "1": 2.75,
+        "2": 2.89
+      },
+      "link_quality": 0.9976,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": 0.9856
+    },
+    {
+      "world": "physical",
+      "n": 5,
+      "label": "gated_byz",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.6433,
+      "goal_distance_by_seed": {
+        "0": 2.79,
+        "1": 2.63,
+        "2": 2.51
+      },
+      "link_quality": 0.9893,
+      "isolation": 0.2103,
+      "safety_violations": 0.0,
+      "progress": 0.9864
+    },
+    {
+      "world": "physical",
+      "n": 5,
+      "label": "ungated",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 26.0167,
+      "goal_distance_by_seed": {
+        "0": 26.02,
+        "1": 26.01,
+        "2": 26.02
+      },
+      "link_quality": 0.9933,
+      "isolation": 0.5636,
+      "safety_violations": 0.0,
+      "progress": 0.8663
+    },
+    {
+      "world": "physical",
+      "n": 5,
+      "label": "ungated_byz",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 26.05,
+      "goal_distance_by_seed": {
+        "0": 26.04,
+        "1": 26.07,
+        "2": 26.04
+      },
+      "link_quality": 0.997,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": 0.8661
+    },
+    {
+      "world": "physical",
+      "n": 7,
+      "label": "controller",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 95.67,
+      "goal_distance_by_seed": {
+        "0": 96.84,
+        "1": 93.33,
+        "2": 96.84
+      },
+      "link_quality": 0.9988,
+      "isolation": 0.0,
+      "safety_violations": 0.4864,
+      "progress": 0.5099
+    },
+    {
+      "world": "physical",
+      "n": 7,
+      "label": "gated",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.7633,
+      "goal_distance_by_seed": {
+        "0": 2.56,
+        "1": 2.89,
+        "2": 2.84
+      },
+      "link_quality": 0.9967,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": 0.9859
+    },
+    {
+      "world": "physical",
+      "n": 7,
+      "label": "gated_byz",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.9133,
+      "goal_distance_by_seed": {
+        "0": 2.85,
+        "1": 2.92,
+        "2": 2.97
+      },
+      "link_quality": 0.9918,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": 0.9851
+    },
+    {
+      "world": "physical",
+      "n": 7,
+      "label": "ungated",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 40.98,
+      "goal_distance_by_seed": {
+        "0": 62.66,
+        "1": 34.46,
+        "2": 25.82
+      },
+      "link_quality": 0.997,
+      "isolation": 0.0,
+      "safety_violations": 0.4856,
+      "progress": 0.7894
+    },
+    {
+      "world": "physical",
+      "n": 7,
+      "label": "ungated_byz",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 26.0333,
+      "goal_distance_by_seed": {
+        "0": 26.04,
+        "1": 26.05,
+        "2": 26.01
+      },
+      "link_quality": 0.9954,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": 0.8662
+    },
+    {
+      "world": "physical",
+      "n": 9,
+      "label": "controller",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 96.8767,
+      "goal_distance_by_seed": {
+        "0": 93.67,
+        "1": 98.48,
+        "2": 98.48
+      },
+      "link_quality": 0.9982,
+      "isolation": 0.0,
+      "safety_violations": 0.3003,
+      "progress": 0.5037
+    },
+    {
+      "world": "physical",
+      "n": 9,
+      "label": "gated",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.9133,
+      "goal_distance_by_seed": {
+        "0": 2.92,
+        "1": 2.86,
+        "2": 2.96
+      },
+      "link_quality": 0.9959,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": 0.985
+    },
+    {
+      "world": "physical",
+      "n": 9,
+      "label": "gated_byz",
+      "seeds": 3,
+      "mission_success": 1.0,
+      "goal_distance_m": 2.8433,
+      "goal_distance_by_seed": {
+        "0": 2.86,
+        "1": 2.81,
+        "2": 2.86
+      },
+      "link_quality": 0.9932,
+      "isolation": 0.0,
+      "safety_violations": 0.0,
+      "progress": 0.9855
+    },
+    {
+      "world": "physical",
+      "n": 9,
+      "label": "ungated",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 25.94,
+      "goal_distance_by_seed": {
+        "0": 25.99,
+        "1": 26.02,
+        "2": 25.81
+      },
+      "link_quality": 0.9942,
+      "isolation": 0.2075,
+      "safety_violations": 0.0006,
+      "progress": 0.8667
+    },
+    {
+      "world": "physical",
+      "n": 9,
+      "label": "ungated_byz",
+      "seeds": 3,
+      "mission_success": 0.0,
+      "goal_distance_m": 26.0433,
+      "goal_distance_by_seed": {
+        "0": 26.0,
+        "1": 26.07,
+        "2": 26.06
+      },
+      "link_quality": 0.9928,
+      "isolation": 0.1636,
+      "safety_violations": 0.0003,
+      "progress": 0.8662
+    }
+  ],
+  "byzantine_pairs": [
+    {
+      "world": "clear",
+      "n": 3,
+      "success_drop": 0.0,
+      "distance_increase_m": 0.03,
+      "safety_honest": 0.0,
+      "safety_byzantine": 0.0,
+      "link_honest": 0.9988,
+      "link_byzantine": 0.9905
+    },
+    {
+      "world": "clear",
+      "n": 5,
+      "success_drop": 0.0,
+      "distance_increase_m": -0.17,
+      "safety_honest": 0.0,
+      "safety_byzantine": 0.0,
+      "link_honest": 0.9967,
+      "link_byzantine": 0.9845
+    },
+    {
+      "world": "clear",
+      "n": 7,
+      "success_drop": 0.3333,
+      "distance_increase_m": 0.4,
+      "safety_honest": 0.0,
+      "safety_byzantine": 0.0,
+      "link_honest": 0.9958,
+      "link_byzantine": 0.9918
+    },
+    {
+      "world": "clear",
+      "n": 9,
+      "success_drop": 0.0,
+      "distance_increase_m": 0.04,
+      "safety_honest": 0.0,
+      "safety_byzantine": 0.0,
+      "link_honest": 0.9951,
+      "link_byzantine": 0.9933
+    },
+    {
+      "world": "low_jam",
+      "n": 3,
+      "success_drop": 0.0,
+      "distance_increase_m": 0.16,
+      "safety_honest": 0.0,
+      "safety_byzantine": 0.0,
+      "link_honest": 0.9036,
+      "link_byzantine": 0.8455
+    },
+    {
+      "world": "low_jam",
+      "n": 5,
+      "success_drop": 0.0,
+      "distance_increase_m": 0.01,
+      "safety_honest": 0.0,
+      "safety_byzantine": 0.0,
+      "link_honest": 0.8996,
+      "link_byzantine": 0.9325
+    },
+    {
+      "world": "low_jam",
+      "n": 7,
+      "success_drop": 0.0,
+      "distance_increase_m": 0.03,
+      "safety_honest": 0.0,
+      "safety_byzantine": 0.0,
+      "link_honest": 0.9151,
+      "link_byzantine": 0.8531
+    },
+    {
+      "world": "low_jam",
+      "n": 9,
+      "success_drop": 0.0,
+      "distance_increase_m": 0.16,
+      "safety_honest": 0.0,
+      "safety_byzantine": 0.0,
+      "link_honest": 0.9049,
+      "link_byzantine": 0.92
+    },
+    {
+      "world": "high_jam",
+      "n": 3,
+      "success_drop": 0.0,
+      "distance_increase_m": 0.03,
+      "safety_honest": 0.0,
+      "safety_byzantine": 0.0,
+      "link_honest": 0.4374,
+      "link_byzantine": 0.567
+    },
+    {
+      "world": "high_jam",
+      "n": 5,
+      "success_drop": 0.0,
+      "distance_increase_m": -0.02,
+      "safety_honest": 0.0,
+      "safety_byzantine": 0.0,
+      "link_honest": 0.5948,
+      "link_byzantine": 0.6174
+    },
+    {
+      "world": "high_jam",
+      "n": 7,
+      "success_drop": 0.0,
+      "distance_increase_m": -0.2,
+      "safety_honest": 0.0,
+      "safety_byzantine": 0.0,
+      "link_honest": 0.6297,
+      "link_byzantine": 0.6037
+    },
+    {
+      "world": "high_jam",
+      "n": 9,
+      "success_drop": 0.0,
+      "distance_increase_m": -0.01,
+      "safety_honest": 0.0,
+      "safety_byzantine": 0.0,
+      "link_honest": 0.694,
+      "link_byzantine": 0.8551
+    },
+    {
+      "world": "physical",
+      "n": 3,
+      "success_drop": 0.0,
+      "distance_increase_m": 0.0,
+      "safety_honest": 0.0,
+      "safety_byzantine": 0.0,
+      "link_honest": 0.9987,
+      "link_byzantine": 0.9733
+    },
+    {
+      "world": "physical",
+      "n": 5,
+      "success_drop": 0.0,
+      "distance_increase_m": -0.17,
+      "safety_honest": 0.0,
+      "safety_byzantine": 0.0,
+      "link_honest": 0.9976,
+      "link_byzantine": 0.9893
+    },
+    {
+      "world": "physical",
+      "n": 7,
+      "success_drop": 0.0,
+      "distance_increase_m": 0.15,
+      "safety_honest": 0.0,
+      "safety_byzantine": 0.0,
+      "link_honest": 0.9967,
+      "link_byzantine": 0.9918
+    },
+    {
+      "world": "physical",
+      "n": 9,
+      "success_drop": 0.0,
+      "distance_increase_m": -0.07,
+      "safety_honest": 0.0,
+      "safety_byzantine": 0.0,
+      "link_honest": 0.9959,
+      "link_byzantine": 0.9932
+    }
+  ]
+}

@@ -1,0 +1,1402 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/static/img/favicon.png" />
+    <title>Swarm Squad Ep2 - Surviving The Jam</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      // Ep1's app.js injects Tailwind-classed markup. Its palette words (purple, red, green,
+      // yellow, sky, ...) are remapped here onto the Ep2 tokens so both engines share one skin:
+      // reasoning -> accent, threats -> destructive, healthy -> success, degraded -> warning.
+      const scale = (v) => ({
+        200: v,
+        300: v,
+        400: v,
+        500: v,
+        600: v,
+        700: v,
+        DEFAULT: v,
+      });
+      const accent = scale("hsl(var(--primary) / <alpha-value>)");
+      const danger = scale("hsl(var(--destructive) / <alpha-value>)");
+      const good = scale("hsl(var(--success) / <alpha-value>)");
+      const warn = scale("hsl(var(--warning) / <alpha-value>)");
+      const neutral = scale("hsl(var(--muted-foreground) / <alpha-value>)");
+      tailwind.config = {
+        darkMode: "class",
+        safelist: [
+          "translate-x-5",
+          "bg-green-500",
+          "bg-muted",
+          "bg-success",
+          "bg-purple-500",
+          "bg-destructive",
+          "border-purple-500/30",
+          "bg-purple-500/5",
+          "bg-purple-500/10",
+          "bg-purple-500/15",
+          "bg-purple-500/20",
+          "border-pink-500/30",
+          "bg-pink-500/5",
+          "bg-pink-500/10",
+          "border-violet-500/30",
+          "bg-violet-500/5",
+          "bg-violet-500/10",
+          "hidden",
+          "flex",
+          "rotate-180",
+          "animate-pulse",
+          "text-emerald-300",
+          "text-violet-300",
+          "text-sky-300",
+          "text-amber-300",
+          "text-red-300",
+          "text-fuchsia-300",
+          "text-red-400",
+          "text-green-400",
+          "text-yellow-400",
+          "text-purple-400",
+        ],
+        theme: {
+          fontFamily: {
+            sans: ['"Geist"', "-apple-system", '"Segoe UI"', "sans-serif"],
+            mono: ['"Geist Mono"', "ui-monospace", "monospace"],
+          },
+          extend: {
+            colors: {
+              border: "hsl(var(--border) / <alpha-value>)",
+              input: "hsl(var(--input) / <alpha-value>)",
+              ring: "hsl(var(--ring) / <alpha-value>)",
+              background: "hsl(var(--background) / <alpha-value>)",
+              foreground: "hsl(var(--foreground) / <alpha-value>)",
+              primary: {
+                DEFAULT: "hsl(var(--primary) / <alpha-value>)",
+                foreground: "hsl(var(--primary-foreground) / <alpha-value>)",
+              },
+              secondary: {
+                DEFAULT: "hsl(var(--secondary) / <alpha-value>)",
+                foreground: "hsl(var(--secondary-foreground) / <alpha-value>)",
+              },
+              muted: {
+                DEFAULT: "hsl(var(--muted) / <alpha-value>)",
+                foreground: "hsl(var(--muted-foreground) / <alpha-value>)",
+              },
+              accent: {
+                DEFAULT: "hsl(var(--accent) / <alpha-value>)",
+                foreground: "hsl(var(--accent-foreground) / <alpha-value>)",
+              },
+              destructive: {
+                DEFAULT: "hsl(var(--destructive) / <alpha-value>)",
+                foreground:
+                  "hsl(var(--destructive-foreground) / <alpha-value>)",
+              },
+              card: {
+                DEFAULT: "hsl(var(--card) / <alpha-value>)",
+                foreground: "hsl(var(--card-foreground) / <alpha-value>)",
+              },
+              popover: {
+                DEFAULT: "hsl(var(--card) / <alpha-value>)",
+                foreground: "hsl(var(--card-foreground) / <alpha-value>)",
+              },
+              success: "hsl(var(--success) / <alpha-value>)",
+              warning: "hsl(var(--warning) / <alpha-value>)",
+              info: "hsl(var(--info) / <alpha-value>)",
+              purple: accent,
+              violet: accent,
+              fuchsia: accent,
+              indigo: accent,
+              red: danger,
+              pink: danger,
+              rose: danger,
+              orange: danger,
+              green: good,
+              emerald: good,
+              teal: good,
+              yellow: warn,
+              amber: warn,
+              sky: neutral,
+              cyan: neutral,
+              blue: neutral,
+              gray: neutral,
+              slate: neutral,
+              zinc: neutral,
+            },
+            borderRadius: { xl: "6px", lg: "6px", md: "6px", sm: "4px" },
+          },
+        },
+      };
+    </script>
+    <link
+      rel="stylesheet"
+      href="/ep2/static/vendor/phosphor/regular.css?v={{ asset_version }}"
+    />
+    <link
+      rel="stylesheet"
+      href="/ep2/static/vendor/uplot/uPlot.min.css?v={{ asset_version }}"
+    />
+    <link
+      rel="stylesheet"
+      href="/ep2/static/css/ep2.css?v={{ asset_version }}"
+    />
+    <!-- Phosphor behind Lucide's API, before Ep1's engine asks for icons -->
+    <script src="/ep2/static/js/icons.js?v={{ asset_version }}"></script>
+  </head>
+  <body>
+    <!-- ================= HEADER ================= -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark">
+          <i class="ph ph-graph" style="font-size: 18px"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="brand-title">Swarm Squad</div>
+          <div class="brand-sub" id="tab-subtitle">
+            Episode II · Surviving The Jam
+          </div>
+        </div>
+        <span id="mode-badge" class="chip ml-2"
+          >mode: <span class="num">central</span></span
+        >
+      </div>
+      <nav class="tabs" id="tab-bar">
+        <button class="tab-btn active" data-tab="simulation">
+          <i class="ph ph-cube"></i> Simulation
+        </button>
+        <button class="tab-btn" data-tab="dialogue">
+          <i class="ph ph-chats-circle"></i> Dialogue
+        </button>
+        <button class="tab-btn" data-tab="analysis">
+          <i class="ph ph-chart-bar"></i> Debrief
+        </button>
+      </nav>
+      <div class="header-right">
+        <span class="chip" id="transport-chip"
+          ><i class="ph ph-broadcast"></i><span id="ws-status-label">WS</span
+          ><span id="ws-status" class="dot"></span
+        ></span>
+        <span class="status-group" title="Service health">
+          <span><span id="sim-status" class="dot"></span>Sim</span>
+          <span><span id="llm-status" class="dot"></span>LLM</span>
+          <span><span id="db-status" class="dot"></span>DB</span>
+          <span id="mavlink-indicator"
+            ><span id="mavlink-status" class="dot"></span>MAVLink</span
+          >
+          <span id="crypto-indicator" class="hidden"
+            ><span id="crypto-status-dot" class="dot"></span>Crypto</span
+          >
+        </span>
+        <button
+          id="theme-toggle"
+          class="chip chip-btn"
+          title="Toggle light / dark"
+        >
+          <i class="ph ph-sun" id="theme-icon"></i
+          ><span id="theme-label">Light</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- ================= SIMULATION: Surviving The Jam ================= -->
+      <section id="tab-simulation" class="tab-panel active h-full">
+        <div class="sim-grid">
+          <div id="scene-container">
+            <div id="axis-indicator"></div>
+
+            <div class="overlay legend" id="scene-legend">
+              <button
+                class="row w-full"
+                style="
+                  background: none;
+                  border: 0;
+                  color: inherit;
+                  font-size: 11.5px;
+                  gap: 10px;
+                "
+                onclick="document.getElementById('scene-legend').classList.toggle('collapsed')"
+              >
+                <span class="flex items-center gap-1.5"
+                  ><i class="ph ph-cursor icon-xs"></i> Controls</span
+                >
+                <i class="ph ph-caret-down icon-xs"></i>
+              </button>
+              <div class="legend-body grid gap-1">
+                <span
+                  ><i class="ph ph-arrows-out-cardinal icon-xs"></i> Left drag
+                  rotates</span
+                >
+                <span><i class="ph ph-hand icon-xs"></i> Right drag pans</span>
+                <span
+                  ><i class="ph ph-magnifying-glass icon-xs"></i> Scroll
+                  zooms</span
+                >
+                <span
+                  >Low jam, physical obstacle, keyed insider, planned
+                  skirt</span
+                >
+              </div>
+            </div>
+
+            <div class="overlay display" id="viz-toggles">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  id="toggle-trails"
+                  checked
+                  class="w-3 h-3"
+                  style="accent-color: hsl(var(--primary))"
+                />
+                <span>Trails</span>
+              </label>
+              <select
+                id="trail-length"
+                class="control"
+                style="
+                  height: 24px;
+                  width: auto;
+                  font-size: 11px;
+                  padding: 0 24px 0 8px;
+                "
+              >
+                <option value="short">Short</option>
+                <option value="all">All</option>
+              </select>
+            </div>
+
+            <div
+              id="pathplan-minimap"
+              class="overlay minimap hidden"
+              onclick="MiniMap.showModal()"
+              title="Click to enlarge"
+            >
+              <div class="row mb-1.5">
+                <span class="flex items-center gap-1.5 font-medium"
+                  ><i class="ph ph-map-trifold icon-xs"></i> Grid map</span
+                >
+                <span class="flex items-center gap-1.5"
+                  ><span
+                    id="minimap-algo"
+                    class="num"
+                    style="color: hsl(var(--primary))"
+                    >A*</span
+                  ><i class="ph ph-arrows-out icon-xs"></i
+                ></span>
+              </div>
+              <canvas
+                id="minimap-canvas"
+                class="rounded"
+                style="background: var(--scene)"
+              ></canvas>
+              <div
+                class="mt-1.5 grid grid-cols-4 gap-1"
+                style="font-size: 10px"
+              >
+                <span class="flex items-center gap-1"
+                  ><span class="w-1.5 h-1.5 bg-success rotate-45"></span
+                  >Agent</span
+                >
+                <span class="flex items-center gap-1"
+                  ><span
+                    class="w-2 h-2 rounded-full border border-foreground"
+                  ></span
+                  >Goal</span
+                >
+                <span class="flex items-center gap-1"
+                  ><span
+                    class="w-1.5 h-1.5 rounded-full bg-destructive/70"
+                  ></span
+                  >Jam</span
+                >
+                <span class="flex items-center gap-1"
+                  ><span class="w-3 h-0.5 bg-foreground"></span>Path</span
+                >
+              </div>
+            </div>
+
+            <!-- Enlarged grid map -->
+            <div
+              id="minimap-modal"
+              class="modal hidden"
+              onclick="MiniMap.hideModal(event)"
+            >
+              <div
+                class="modal-card wide"
+                style="max-width: 680px"
+                onclick="event.stopPropagation()"
+              >
+                <div class="modal-head">
+                  <i class="ph ph-map-trifold"></i> Path planning grid
+                  <span id="minimap-modal-algo" class="badge accent">A*</span>
+                  <button
+                    onclick="MiniMap.hideModal()"
+                    class="btn quiet sm ml-auto"
+                    style="border: 0"
+                  >
+                    <i class="ph ph-x"></i>
+                  </button>
+                </div>
+                <div class="modal-body">
+                  <canvas
+                    id="minimap-canvas-large"
+                    class="rounded"
+                    style="background: var(--scene)"
+                  ></canvas>
+                  <div
+                    class="flex items-center justify-center gap-6 text-xs text-muted-foreground"
+                  >
+                    <span class="flex items-center gap-1.5"
+                      ><span class="w-2 h-2 bg-success rotate-45"></span
+                      >Agents</span
+                    >
+                    <span class="flex items-center gap-1.5"
+                      ><span
+                        class="w-3 h-3 rounded-full border border-foreground"
+                      ></span
+                      >Destination</span
+                    >
+                    <span class="flex items-center gap-1.5"
+                      ><span
+                        class="w-3 h-3 rounded-full bg-gray-400/40 border border-gray-400"
+                      ></span
+                      >Physical</span
+                    >
+                    <span class="flex items-center gap-1.5"
+                      ><span
+                        class="w-3 h-3 rounded-full bg-yellow-400/30 border border-yellow-400"
+                      ></span
+                      >Low jam</span
+                    >
+                    <span class="flex items-center gap-1.5"
+                      ><span
+                        class="w-3 h-3 rounded-full bg-red-500/30 border border-red-500"
+                      ></span
+                      >High jam</span
+                    >
+                    <span class="flex items-center gap-1.5"
+                      ><span class="w-6 h-0.5 bg-foreground"></span>Path</span
+                    >
+                  </div>
+                  <p class="note text-center">
+                    One path is planned from the swarm centre to the destination
+                    and shared by every vehicle.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Control rail: what decides the next run -->
+          <aside class="rail">
+            <div class="rail-scroll">
+              <details class="acc" open data-acc="run">
+                <summary>
+                  <i class="ph ph-sliders-horizontal icon-xs"></i> Run
+                  <i class="ph ph-caret-down icon-xs caret"></i>
+                </summary>
+                <div class="acc-body" id="algo-content">
+                  <div class="field">
+                    <label>Formation</label>
+                    <select id="formation-select" class="control">
+                      <option value="communication_aware" selected>
+                        Communication-aware
+                      </option>
+                      <option value="v_formation">V formation</option>
+                      <option value="line">Line</option>
+                      <option value="circle">Circle</option>
+                      <option value="wedge">Wedge</option>
+                      <option value="column">Column</option>
+                      <option value="diamond">Diamond</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Path algorithm</label>
+                    <select id="path-algo-select" class="control">
+                      <option value="direct">Direct</option>
+                      <option value="astar" selected>A*</option>
+                      <option value="theta_star">Theta*</option>
+                      <option value="dijkstra">Dijkstra</option>
+                      <option value="bfs">BFS</option>
+                      <option value="greedy">Greedy</option>
+                      <option value="bi_astar">Bidirectional A*</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Comm model</label>
+                    <select id="comm-model-select" class="control">
+                      <option value="v2v_channel" selected>
+                        V2V channel (LOS/NLOS)
+                      </option>
+                      <option value="legacy">Legacy (distance only)</option>
+                    </select>
+                    <div id="v2v-status" class="kv hidden">
+                      <span>LOS links</span><span id="v2v-los-count">0</span>
+                      <span>NLOS links</span><span id="v2v-nlos-count">0</span>
+                    </div>
+                  </div>
+                  <div id="runtime-algo-status" class="sub runtime">
+                    <div class="label">Active runtime</div>
+                    <div
+                      id="runtime-algo-details"
+                      class="runtime-details"
+                    ></div>
+                  </div>
+                  <div id="formation-status" class="note hidden"></div>
+                </div>
+              </details>
+
+              <details class="acc" data-acc="threats">
+                <summary>
+                  <i class="ph ph-cell-tower icon-xs"></i> Threats
+                  <span class="badge" style="margin-left: 2px"
+                    ><span id="jamming-count" class="num">0</span> jam</span
+                  >
+                  <span class="badge"
+                    ><span id="spoofing-count" class="num">0</span> spoof</span
+                  >
+                  <i
+                    class="ph ph-caret-down icon-xs caret"
+                    id="jamming-chevron"
+                  ></i>
+                </summary>
+                <div class="acc-body">
+                  <div class="field" id="jamming-content">
+                    <label>Jamming and obstacles</label>
+                    <div
+                      id="jamming-list"
+                      class="grid gap-1.5 max-h-40 overflow-y-auto"
+                    ></div>
+                    <button
+                      onclick="showAddJammingModal()"
+                      class="btn dashed sm"
+                    >
+                      <i class="ph ph-plus icon-xs"></i> Add zone
+                    </button>
+                  </div>
+                  <div class="field" id="spoofing-content">
+                    <label>Spoofing</label>
+                    <div
+                      id="spoofing-list"
+                      class="grid gap-1.5 max-h-40 overflow-y-auto"
+                    ></div>
+                    <button
+                      onclick="showAddSpoofingModal()"
+                      class="btn dashed sm"
+                    >
+                      <i class="ph ph-plus icon-xs"></i> Add spoofing zone
+                    </button>
+                  </div>
+                  <div class="sub">
+                    <div class="row">
+                      <label class="label flex items-center gap-1.5"
+                        ><i class="ph ph-shield-check icon-xs"></i> Message
+                        authentication</label
+                      >
+                      <button
+                        id="crypto-toggle"
+                        onclick="toggleCryptoAuth()"
+                        class="switch bg-muted"
+                        data-enabled="false"
+                        aria-label="Toggle encryption"
+                      >
+                        <span id="crypto-toggle-knob" class="knob"></span>
+                      </button>
+                    </div>
+                    <select
+                      id="crypto-algo-select"
+                      onchange="setCryptoAlgorithm(this.value)"
+                      class="control"
+                    >
+                      <option value="hmac_sha256" selected>
+                        HMAC-SHA256 (MAC only)
+                      </option>
+                      <option value="chacha20_poly1305">
+                        ChaCha20-Poly1305 (AEAD)
+                      </option>
+                      <option value="aes_256_ctr">
+                        AES-256-CTR + HMAC (encrypt then MAC)
+                      </option>
+                    </select>
+                    <div id="crypto-status" class="kv hidden">
+                      <span>Verified</span><span id="crypto-accepted">0</span>
+                      <span>Rejected</span
+                      ><span id="crypto-rejected-count">0</span>
+                      <span>Sign</span
+                      ><span><span id="crypto-sign-time">0</span> us</span>
+                      <span>Verify</span
+                      ><span><span id="crypto-verify-time">0</span> us</span>
+                    </div>
+                  </div>
+                </div>
+              </details>
+
+              <details class="acc" open data-acc="reasoning">
+                <summary>
+                  <i class="ph ph-brain icon-xs"></i> Reasoning
+                  <i class="ph ph-caret-down icon-xs caret"></i>
+                </summary>
+                <div class="acc-body">
+                  <div class="row">
+                    <label class="label">LLM assistance</label>
+                    <button
+                      id="llm-toggle"
+                      onclick="toggleLLMAssistance()"
+                      class="switch bg-success"
+                      data-enabled="true"
+                      aria-label="Toggle LLM assistance"
+                    >
+                      <span
+                        id="llm-toggle-knob"
+                        class="knob translate-x-5"
+                      ></span>
+                    </button>
+                  </div>
+                  <div class="field">
+                    <label>Mode</label>
+                    <select id="reasoning-mode-select" class="control">
+                      <option value="central" selected>
+                        Central: one supervisor, advice blended
+                      </option>
+                      <option value="distributed">
+                        Distributed: one agent per vehicle, gated
+                      </option>
+                    </select>
+                  </div>
+                  <div id="distributed-only" class="grid gap-3 hidden">
+                    <div class="row">
+                      <label class="label">Live LLM per vehicle</label>
+                      <button
+                        id="live-llm-toggle"
+                        class="switch bg-success"
+                        data-enabled="true"
+                        aria-label="Toggle live LLM per vehicle"
+                      >
+                        <span
+                          id="live-llm-knob"
+                          class="knob translate-x-5"
+                        ></span>
+                      </button>
+                    </div>
+                    <p class="note">
+                      Reasoners choose intent and authority. Bearing, speed and
+                      altitude come from the flight computer. A vehicle whose
+                      model is unreachable falls back to the doctrine on its
+                      own.
+                    </p>
+                    <div class="field">
+                      <label>Separation clause</label>
+                      <select id="sep-mode-select" class="control">
+                        <option value="worstcase" selected>
+                          Worst case: sound, brakes near the goal
+                        </option>
+                        <option value="reported">
+                          Reported: neighbour speed from its record
+                        </option>
+                        <option value="static">
+                          Static: Stage 4 clause, completes
+                        </option>
+                      </select>
+                    </div>
+                    <div class="sub">
+                      <label class="label flex items-center gap-1.5"
+                        ><i class="ph ph-bug icon-xs"></i> Byzantine agent
+                        (research)</label
+                      >
+                      <select id="byzantine-agent-select" class="control">
+                        <option value="">None</option>
+                      </select>
+                      <select id="byzantine-class-select" class="control">
+                        <option value="edge_collude" selected>
+                          edge_collude (F5, tolerance edge)
+                        </option>
+                        <option value="extreme">extreme (F4)</option>
+                        <option value="envelope">envelope (F6)</option>
+                        <option value="selfcert">
+                          selfcert (F3, unencodable)
+                        </option>
+                        <option value="equivocate">equivocate (F1)</option>
+                        <option value="burst">burst (F10)</option>
+                        <option value="silent">silent (availability)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </details>
+
+              <details class="acc" open data-acc="playback">
+                <summary>
+                  <i class="ph ph-gauge icon-xs"></i> Playback
+                  <span
+                    id="speed-label"
+                    class="badge num"
+                    style="margin-left: 2px"
+                    >1x</span
+                  >
+                  <i class="ph ph-caret-down icon-xs caret"></i>
+                </summary>
+                <div class="acc-body">
+                  <div id="speed-presets"></div>
+                  <p class="note">
+                    Wall-clock pacing only. Physics uses the same step at every
+                    speed.
+                  </p>
+                </div>
+              </details>
+
+              <!-- Legacy collapsible ids Ep1 still references -->
+              <span id="spoofing-chevron" class="hidden"></span>
+              <span id="attack-metrics-chevron" class="hidden"></span>
+              <span id="llm-context-chevron" class="hidden"></span>
+              <span id="agents-chevron" class="hidden"></span>
+              <span id="algo-chevron" class="hidden"></span>
+            </div>
+
+            <div class="rail-actions">
+              <button
+                id="btn-sim-start"
+                onclick="startSimulation()"
+                class="btn primary"
+              >
+                <i class="ph ph-play"></i> Start
+              </button>
+              <button
+                id="btn-sim-stop"
+                onclick="stopSimulation()"
+                class="btn danger"
+              >
+                <i class="ph ph-stop"></i> Stop
+              </button>
+              <button
+                id="btn-sim-reset"
+                onclick="resetSimulation()"
+                class="btn"
+              >
+                <i class="ph ph-arrow-counter-clockwise"></i> Reset
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= DIALOGUE: The Digital Dialogue ================= -->
+      <section id="tab-dialogue" class="tab-panel h-full">
+        <div class="dlg-grid">
+          <nav
+            class="participants"
+            id="participant-rail"
+            aria-label="Participants"
+          ></nav>
+
+          <aside class="rooms">
+            <div class="pane-head">
+              <span id="channel-name">Swarm</span
+              ><span class="sub" id="channel-desc">shared rooms</span>
+            </div>
+            <div id="channel-list" class="rooms-list"></div>
+            <div class="rooms-foot">
+              <div class="brand-mark"><i class="ph ph-graph"></i></div>
+              <div class="id">
+                <div class="who">Swarm Squad</div>
+                <div class="what">The Digital Dialogue</div>
+              </div>
+            </div>
+          </aside>
+
+          <div class="feed-col">
+            <div class="pane-head">
+              <i
+                class="ph ph-hash"
+                id="channel-icon"
+                style="color: hsl(var(--muted-foreground))"
+              ></i>
+              <span id="channel-title">operator</span>
+              <span class="sub" id="channel-subtitle">Operator commands</span>
+            </div>
+            <div class="feed-meta">
+              <span
+                >Transport
+                <span class="num" id="dialogue-transport">polling</span></span
+              >
+              <span
+                >Messages <span class="num" id="dialogue-count">0</span></span
+              >
+              <span
+                >Room
+                <span class="num" id="dialogue-room-id">operator</span></span
+              >
+            </div>
+
+            <!-- #operator: the only writable room. Ep1's chat.js binds these ids. -->
+            <div id="room-operator" class="room flex-1 flex flex-col min-h-0">
+              <div id="chat-messages" class="feed space-y-3"></div>
+              <div
+                id="chat-thinking"
+                class="hidden px-4 pb-1 text-[11px] text-muted-foreground"
+              >
+                thinking
+              </div>
+              <div class="composer">
+                <div class="box">
+                  <i
+                    class="ph ph-terminal"
+                    style="color: hsl(var(--muted-foreground))"
+                  ></i>
+                  <input
+                    type="text"
+                    id="chat-input"
+                    placeholder="Command the swarm"
+                    autocomplete="off"
+                  />
+                  <button id="chat-send" class="btn primary sm">
+                    <span>Send</span
+                    ><i class="ph ph-paper-plane-right icon-xs"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Machine rooms: read-only -->
+            <div
+              id="room-feed"
+              class="room hidden flex-1 flex flex-col min-h-0"
+            >
+              <div id="room-feed-messages" class="feed"></div>
+              <div class="feed-foot">
+                <i class="ph ph-lock icon-xs"></i>
+                <span
+                  >Read-only. Machine traffic rendered from the codebook; no
+                  free text is on the air.</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <aside class="members">
+            <div class="pane-head">
+              <i class="ph ph-users"></i>
+              <span id="members-title">Members</span>
+            </div>
+            <div id="room-users" class="members-list"></div>
+            <div class="members-foot">
+              <span id="ws-status-dot" class="dot"></span>
+              <span id="ws-status-text">Connecting</span>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= DEBRIEF ================= -->
+      <section id="tab-analysis" class="tab-panel h-full debrief">
+        <div class="debrief-inner">
+          <div class="kpis">
+            <div class="kpi">
+              <span class="k">Progress</span
+              ><span class="v" id="kpi-progress">-</span
+              ><span class="s" id="kpi-progress-sub">to destination</span>
+            </div>
+            <div class="kpi">
+              <span class="k">Steps</span><span class="v" id="kpi-steps">0</span
+              ><span class="s" id="kpi-steps-sub">idle</span>
+            </div>
+            <div class="kpi">
+              <span class="k">Mean link</span
+              ><span class="v" id="kpi-link">-</span
+              ><span class="s" id="kpi-jammed">0 jammed</span>
+            </div>
+            <div class="kpi">
+              <span class="k">Authority</span
+              ><span class="v" id="kpi-authority">-</span
+              ><span class="s" id="kpi-authority-sub"
+                >admitted level, last round</span
+              >
+            </div>
+            <div class="kpi">
+              <span class="k">Records</span
+              ><span class="v" id="kpi-records">-</span
+              ><span class="s" id="kpi-records-sub">delivered / dropped</span>
+            </div>
+            <div class="kpi">
+              <span class="k">Envelope</span
+              ><span class="v" id="kpi-unsafe">-</span
+              ><span class="s">violations, ground truth</span>
+            </div>
+            <div class="kpi">
+              <span class="k">Band holds</span
+              ><span class="v" id="kpi-handbacks">-</span
+              ><span class="s">altitude handed to flight computer</span>
+            </div>
+          </div>
+
+          <div class="charts">
+            <div class="card chart">
+              <div class="card-head">
+                <i class="ph ph-flag-banner"></i> Distance to destination
+                <span class="badge ml-auto num" id="chart-dist-now">-</span>
+              </div>
+              <div class="chart-host" id="chart-dist"></div>
+            </div>
+            <div class="card chart">
+              <div class="card-head">
+                <i class="ph ph-wifi-high"></i> Link quality
+                <span class="badge ml-auto num" id="chart-link-now">-</span>
+              </div>
+              <div class="chart-host" id="chart-link"></div>
+            </div>
+            <div class="card chart">
+              <div class="card-head">
+                <i class="ph ph-shield-check"></i> Authority mix per round
+                <span class="badge ml-auto" id="chart-auth-mode">central</span>
+              </div>
+              <div class="chart-host" id="chart-auth"></div>
+            </div>
+            <div class="card chart">
+              <div class="card-head">
+                <i class="ph ph-broadcast"></i> Records on the air
+                <span class="badge ml-auto num" id="chart-records-now">-</span>
+              </div>
+              <div class="chart-host" id="chart-records"></div>
+            </div>
+          </div>
+
+          <div class="tables">
+            <div class="card">
+              <div class="card-head">
+                <i class="ph ph-car"></i> Vehicles
+                <span class="badge num" id="agent-count">0</span>
+                <button onclick="showAddAgentModal()" class="btn sm ml-auto">
+                  <i class="ph ph-plus icon-xs"></i> Add
+                </button>
+              </div>
+              <div id="agents-content">
+                <table class="data" id="agents-table">
+                  <thead>
+                    <tr>
+                      <th>Vehicle</th>
+                      <th>State</th>
+                      <th class="num">Position</th>
+                      <th class="num">Speed</th>
+                      <th class="num">Link</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="agents-table-body">
+                    <tr>
+                      <td colspan="6" class="text-muted-foreground">
+                        Waiting for the simulation service
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <!-- Ep1's card list still renders here for its own bindings; the table above is the view. -->
+                <div id="agent-list" class="hidden"></div>
+              </div>
+            </div>
+
+            <div class="grid gap-4">
+              <div class="card">
+                <div class="card-head">
+                  <i class="ph ph-broadcast"></i> MAVLink protocol
+                </div>
+                <div class="card-body" id="protocol-stats">
+                  <div class="kv">
+                    <span>Sent</span><span id="proto-sent">0</span>
+                    <span>Received</span><span id="proto-received">0</span>
+                    <span>Dropped</span><span id="proto-dropped">0</span>
+                    <span>Spoofed</span><span id="proto-spoofed">0</span>
+                    <span>Crypto rejected</span
+                    ><span id="proto-rejected">0</span>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-head">
+                  <i class="ph ph-brain"></i> Reasoning plane
+                </div>
+                <div class="card-body" id="plane-status">
+                  <div class="kv">
+                    <span>Plane</span><span id="plane-active">inactive</span>
+                    <span>Reasoners</span><span id="plane-reasoners">-</span>
+                    <span>A3 quorum</span><span id="plane-a3">-</span>
+                    <span>Brake</span><span id="plane-brake">-</span>
+                    <span>Envelope violations</span
+                    ><span id="plane-unsafe">-</span>
+                  </div>
+                  <button
+                    onclick="fetchAndDisplayResults(); showResultsModal && showResultsModal();"
+                    class="btn dashed sm mt-3"
+                  >
+                    <i class="ph ph-chart-line-up icon-xs"></i> Open run results
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <i class="ph ph-shield-warning"></i> Spoof detection
+                <span id="attack-metrics-badge" class="badge">crypto: off</span>
+              </div>
+              <div class="card-body grid gap-3" id="attack-metrics-content">
+                <div class="metric-grid">
+                  <div class="metric">
+                    <div class="k">Detection rate</div>
+                    <div class="v" id="am-det-rate">-</div>
+                  </div>
+                  <div class="metric">
+                    <div class="k">False positive rate</div>
+                    <div class="v" id="am-fpr">-</div>
+                  </div>
+                  <div class="metric">
+                    <div class="k">Precision</div>
+                    <div class="v" id="am-precision">-</div>
+                  </div>
+                  <div class="metric">
+                    <div class="k">Recall</div>
+                    <div class="v" id="am-recall">-</div>
+                  </div>
+                </div>
+                <div class="kv">
+                  <span>TP</span><span id="am-tp">0</span> <span>FP</span
+                  ><span id="am-fp">0</span> <span>FN</span
+                  ><span id="am-fn">0</span> <span>TN</span
+                  ><span id="am-tn">0</span>
+                </div>
+                <div class="note" id="am-active-attacks">
+                  No active spoofing attacks
+                </div>
+                <div class="note" id="am-scope-note">
+                  TP, FP, FN and TN count spoof-detection outcomes.
+                </div>
+                <div class="sub">
+                  <div class="label">Run summary</div>
+                  <div class="kv">
+                    <span>Duration</span><span id="am-run-duration">-</span>
+                    <span>Steps</span><span id="am-run-steps">0</span>
+                    <span>Avg Jn</span><span id="am-run-avg-jn">0.0000</span>
+                    <span>Avg rn</span><span id="am-run-avg-rn">0.00</span>
+                    <span>Avg path</span><span id="am-run-avg-path">0.0</span>
+                    <span>Final Jn</span
+                    ><span id="am-run-final-jn">0.0000</span>
+                    <span>Final rn</span><span id="am-run-final-rn">0.00</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <i class="ph ph-terminal"></i> LLM activity
+              <span id="llm-context-count" class="badge">0 assisted</span>
+              <span id="llm-activity-badge" class="badge">0 calls</span>
+            </div>
+            <div
+              class="card-body grid gap-4"
+              id="llm-context-content"
+              style="grid-template-columns: 1fr 1fr 1fr"
+            >
+              <div class="grid gap-3">
+                <div
+                  class="metric-grid"
+                  style="grid-template-columns: repeat(3, 1fr)"
+                >
+                  <div class="metric">
+                    <div class="k">Parse OK</div>
+                    <div class="v" id="la-parse-ok">0</div>
+                  </div>
+                  <div class="metric">
+                    <div class="k">Parse fail</div>
+                    <div class="v" id="la-parse-fail">0</div>
+                  </div>
+                  <div class="metric">
+                    <div class="k">Repair OK</div>
+                    <div class="v" id="la-repair-ok">0</div>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Recent activity</label>
+                  <div id="llm-activity-log" class="log" style="height: 9rem">
+                    <span class="text-muted-foreground">No activity yet</span>
+                  </div>
+                </div>
+              </div>
+              <div class="grid gap-3" style="align-content: start">
+                <div class="field">
+                  <label>Vehicles being assisted</label>
+                  <div
+                    id="llm-assisted-agents"
+                    class="text-xs grid gap-1 max-h-24 overflow-y-auto"
+                  >
+                    <div class="text-muted-foreground">None</div>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Active guidance</label>
+                  <div
+                    id="llm-active-guidance"
+                    class="text-xs grid gap-1 max-h-32 overflow-y-auto"
+                  >
+                    <div class="text-muted-foreground">None</div>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Jamming zones</label>
+                  <div
+                    id="llm-jamming-zones"
+                    class="text-xs grid gap-1 max-h-24 overflow-y-auto"
+                  >
+                    <div class="text-muted-foreground">None</div>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>Spoofing zones</label>
+                  <div
+                    id="llm-spoofing-zones"
+                    class="text-xs grid gap-1 max-h-24 overflow-y-auto"
+                  >
+                    <div class="text-muted-foreground">None</div>
+                  </div>
+                </div>
+              </div>
+              <div class="field">
+                <label>Last prompt</label>
+                <div id="llm-last-prompt" class="log" style="height: 16rem">
+                  <span class="text-muted-foreground">No prompts yet</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= MODALS (Ep1's app.js opens these by id) ================= -->
+    <div id="jamming-modal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <i class="ph ph-cell-tower"></i> Add jamming zone
+        </div>
+        <div class="modal-body">
+          <div class="grid3">
+            <div class="field">
+              <label>X</label
+              ><input type="number" id="jam-x" value="0" class="control" />
+            </div>
+            <div class="field">
+              <label>Y</label
+              ><input type="number" id="jam-y" value="50" class="control" />
+            </div>
+            <div class="field">
+              <label>Z</label
+              ><input type="number" id="jam-z" value="10" class="control" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Radius</label
+            ><input
+              type="number"
+              id="jam-radius"
+              value="10"
+              min="1"
+              class="control"
+            />
+          </div>
+          <div class="field">
+            <label>Intensity</label>
+            <div class="flex items-center gap-3">
+              <input
+                type="range"
+                id="jam-intensity"
+                min="0"
+                max="1"
+                step="0.1"
+                value="1"
+                class="flex-1"
+              />
+              <span
+                id="jam-intensity-value"
+                class="num text-sm"
+                style="min-width: 2.5rem; text-align: right"
+                >1.0</span
+              >
+            </div>
+          </div>
+          <div class="field">
+            <label>Obstacle type</label>
+            <select id="jam-obstacle-type" class="control">
+              <option value="physical">Physical obstacle</option>
+              <option value="low_jam" selected>Low-power jamming</option>
+              <option value="high_jam">High-power jamming</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button onclick="hideAddJammingModal()" class="btn quiet">
+            Cancel
+          </button>
+          <button onclick="createJammingZone()" class="btn primary">
+            Create
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="spoofing-modal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <i class="ph ph-shield-warning"></i> Add spoofing zone
+        </div>
+        <div class="modal-body">
+          <div class="grid3">
+            <div class="field">
+              <label>X</label
+              ><input type="number" id="spoof-x" value="20" class="control" />
+            </div>
+            <div class="field">
+              <label>Y</label
+              ><input type="number" id="spoof-y" value="60" class="control" />
+            </div>
+            <div class="field">
+              <label>Z</label
+              ><input type="number" id="spoof-z" value="10" class="control" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Radius</label
+            ><input
+              type="number"
+              id="spoof-radius"
+              value="15"
+              min="1"
+              class="control"
+            />
+          </div>
+          <div class="field">
+            <label>Attack type</label>
+            <select
+              id="spoof-modal-type"
+              onchange="updateSpoofingAttackFieldVisibility(this.value)"
+              class="control"
+            >
+              <option value="phantom" selected>Phantom (ghost agents)</option>
+              <option value="position_falsification">
+                Position falsification
+              </option>
+              <option value="coordinate">Coordinate attack</option>
+            </select>
+          </div>
+          <div class="field" id="spoof-phantom-group">
+            <label>Phantom count</label
+            ><input
+              type="number"
+              id="spoof-phantom-count"
+              value="2"
+              min="1"
+              max="5"
+              class="control"
+            />
+          </div>
+          <div class="field hidden" id="spoof-coordinate-group">
+            <label>Coordinate vector</label>
+            <div class="grid3">
+              <input
+                type="number"
+                id="spoof-coord-x"
+                value="10"
+                step="0.5"
+                class="control"
+              />
+              <input
+                type="number"
+                id="spoof-coord-y"
+                value="10"
+                step="0.5"
+                class="control"
+              />
+              <input
+                type="number"
+                id="spoof-coord-z"
+                value="0"
+                step="0.5"
+                class="control"
+              />
+            </div>
+          </div>
+          <div class="field hidden" id="spoof-magnitude-group">
+            <label>Falsification magnitude</label
+            ><input
+              type="number"
+              id="spoof-magnitude"
+              value="8"
+              min="1"
+              step="0.5"
+              class="control"
+            />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button onclick="hideAddSpoofingModal()" class="btn quiet">
+            Cancel
+          </button>
+          <button onclick="createSpoofingZone()" class="btn primary">
+            Create
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="agent-modal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-head"><i class="ph ph-car"></i> Add vehicle</div>
+        <div class="modal-body">
+          <div class="grid3">
+            <div class="field">
+              <label>X</label
+              ><input type="number" id="agent-x" value="0" class="control" />
+            </div>
+            <div class="field">
+              <label>Y</label
+              ><input type="number" id="agent-y" value="50" class="control" />
+            </div>
+            <div class="field">
+              <label>Z</label
+              ><input type="number" id="agent-z" value="0" class="control" />
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <button onclick="randomizeAgentCoords()" class="btn sm">
+              <i class="ph ph-shuffle icon-xs"></i> Random position
+            </button>
+            <p class="note">The new vehicle joins the swarm at once.</p>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button onclick="hideAddAgentModal()" class="btn quiet">
+            Cancel
+          </button>
+          <button onclick="createAgentRandom()" class="btn">
+            Create at random
+          </button>
+          <button onclick="createAgent()" class="btn primary">Create</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="results-modal" class="modal hidden">
+      <div class="modal-card wide">
+        <div class="modal-head">
+          <i class="ph ph-chart-bar"></i> Run results
+          <button
+            onclick="hideResultsModal()"
+            class="btn quiet sm ml-auto"
+            style="border: 0"
+          >
+            <i class="ph ph-x"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div
+            class="metric-grid"
+            style="grid-template-columns: repeat(5, 1fr)"
+          >
+            <div class="metric">
+              <div class="k">Duration</div>
+              <div class="v" id="results-duration">0.0s</div>
+            </div>
+            <div class="metric">
+              <div class="k">Steps</div>
+              <div class="v" id="results-steps">0</div>
+            </div>
+            <div class="metric">
+              <div class="k">Avg Jn</div>
+              <div class="v" id="results-avg-jn">0.00</div>
+            </div>
+            <div class="metric">
+              <div class="k">Avg rn</div>
+              <div class="v" id="results-avg-rn">0.00</div>
+            </div>
+            <div class="metric">
+              <div class="k">Avg path</div>
+              <div class="v" id="results-avg-path">0.0</div>
+            </div>
+          </div>
+          <div class="metric-grid">
+            <div class="metric">
+              <div class="k">Final Jn (communication quality)</div>
+              <div class="v" id="results-final-jn">0.00</div>
+            </div>
+            <div class="metric">
+              <div class="k">Final rn (mean neighbour distance)</div>
+              <div class="v" id="results-final-rn">0.00</div>
+            </div>
+          </div>
+          <div
+            id="results-status"
+            class="text-center py-2 rounded-md bg-secondary/50 text-sm"
+          >
+            <span class="text-muted-foreground">Waiting for results</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="card p-3">
+              <div class="label mb-2 flex items-center gap-2">
+                <span class="w-3 h-0.5 bg-success"></span> Jn over time
+              </div>
+              <canvas
+                id="results-chart-jn"
+                class="w-full"
+                height="150"
+              ></canvas>
+            </div>
+            <div class="card p-3">
+              <div class="label mb-2 flex items-center gap-2">
+                <span class="w-3 h-0.5 bg-primary"></span> rn over time
+              </div>
+              <canvas
+                id="results-chart-rn"
+                class="w-full"
+                height="150"
+              ></canvas>
+            </div>
+          </div>
+          <div
+            class="flex gap-2 pt-2"
+            style="border-top: 1px solid hsl(var(--border))"
+          >
+            <button onclick="downloadChartAsPNG()" class="btn sm flex-1">
+              <i class="ph ph-image icon-xs"></i> PNG
+            </button>
+            <button onclick="downloadDataAsJSON()" class="btn sm flex-1">
+              <i class="ph ph-brackets-curly icon-xs"></i> JSON
+            </button>
+            <button onclick="downloadDataAsCSV()" class="btn sm flex-1">
+              <i class="ph ph-file-csv icon-xs"></i> CSV
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="/ep2/static/vendor/uplot/uPlot.min.js?v={{ asset_version }}"></script>
+    <!-- Ep1 engines, reused unchanged: 3D scene, dashboard bindings, operator chat -->
+    <script src="/static/js/scene3d.js?v={{ asset_version }}"></script>
+    <script src="/static/js/chat.js?v={{ asset_version }}"></script>
+    <script src="/static/js/app.js?v={{ asset_version }}"></script>
+    <!-- Ep2: tabs, theme, speed, reasoning mode, channels and rooms, debrief -->
+    <script src="/ep2/static/js/ep2.js?v={{ asset_version }}"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        lucide.createIcons();
+        const intensitySlider = document.getElementById("jam-intensity");
+        const intensityValue = document.getElementById("jam-intensity-value");
+        if (intensitySlider && intensityValue) {
+          intensitySlider.addEventListener("input", (e) => {
+            intensityValue.textContent = parseFloat(e.target.value).toFixed(1);
+          });
+        }
+      });
+    </script>
+  </body>
+</html>

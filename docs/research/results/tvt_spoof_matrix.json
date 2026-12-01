@@ -1,0 +1,69 @@
+{
+  "rows": [
+    {
+      "spoof_type": "phantom",
+      "resign": true,
+      "hmac_accepted": ["agent1", "agent2"],
+      "phantom_accepted": false,
+      "reported_agent2": [10.0, 0.0, 10.0],
+      "gate_kept_agent2": true,
+      "reported_range_m": 10.0,
+      "radio_range_m": 10.0,
+      "sigma_los_db": 3.0
+    },
+    {
+      "spoof_type": "position_falsification",
+      "resign": false,
+      "hmac_accepted": ["agent1"],
+      "phantom_accepted": false,
+      "reported_agent2": null,
+      "gate_kept_agent2": false,
+      "reported_range_m": null,
+      "radio_range_m": 10.0,
+      "sigma_los_db": 3.0
+    },
+    {
+      "spoof_type": "position_falsification",
+      "resign": true,
+      "hmac_accepted": ["agent1", "agent2"],
+      "phantom_accepted": false,
+      "reported_agent2": [18.0, 0.0, 10.0],
+      "gate_kept_agent2": false,
+      "reported_range_m": 18.0,
+      "radio_range_m": 10.0,
+      "sigma_los_db": 3.0
+    },
+    {
+      "spoof_type": "coordinate",
+      "resign": false,
+      "hmac_accepted": [],
+      "phantom_accepted": false,
+      "reported_agent2": null,
+      "gate_kept_agent2": false,
+      "reported_range_m": null,
+      "radio_range_m": 10.0,
+      "sigma_los_db": 3.0
+    },
+    {
+      "spoof_type": "coordinate",
+      "resign": true,
+      "hmac_accepted": ["agent1", "agent2"],
+      "phantom_accepted": false,
+      "reported_agent2": [20.0, 10.0, 10.0],
+      "gate_kept_agent2": true,
+      "reported_range_m": 10.0,
+      "radio_range_m": 10.0,
+      "sigma_los_db": 3.0
+    },
+    {
+      "spoof_type": "position_falsification_at_formation_spacing",
+      "resign": true,
+      "note": "8 m lie at 26 m is inside the frozen 1-sigma tolerance",
+      "gate_kept_agent2": true,
+      "reported_range_m": 34.0,
+      "radio_range_m": 26.0,
+      "sigma_los_db": 3.0
+    }
+  ],
+  "low_jam_radius_m": 18.0
+}

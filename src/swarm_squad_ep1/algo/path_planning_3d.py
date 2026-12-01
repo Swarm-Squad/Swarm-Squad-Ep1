@@ -106,16 +106,18 @@ class PathPlanner3D:
                 - (x, y, z, radius) - legacy format, treated as blocked
                 - (x, y, z, radius, type) - new format with type-based costs
 
-        Obstacle types and their grid costs:
-            - "physical": 0 (blocked, infinite cost)
-            - "high_jam": 1 (very expensive, strongly avoid)
-            - "low_jam": 5 (moderate cost, soft preference to avoid)
-            - Free space: 10 (normal cost)
+        Obstacle types and their grid weights. pathfinding3d multiplies step
+        cost by the weight, so a larger weight is harder to traverse:
+            - "physical": 0 (blocked)
+            - "high_jam": 10 (ten times free space)
+            - "low_jam": 2 (twice free space)
+            - Free space: 1
+        This is the paper's 1:2:10 free / low / high cost ratio.
         """
         self.obstacles = obstacles
 
-        # Reset grid to all walkable with base cost of 10
-        self.grid_matrix = np.full(self.grid_size, 10, dtype=int)
+        # Reset grid to all walkable with base weight 1
+        self.grid_matrix = np.full(self.grid_size, 1, dtype=int)
 
         # Mark obstacle voxels based on type
         for obstacle in obstacles:
@@ -126,18 +128,15 @@ class PathPlanner3D:
                 x, y, z, radius = obstacle[:4]
                 obs_type = "physical"  # Legacy: treat as blocked
 
-            # Determine grid value based on obstacle type
-            # Higher value = easier to traverse (lower cost)
-            # Lower value = harder to traverse (higher cost)
-            # 0 = blocked
+            # Weight is traversal cost. 0 is blocked and must win over any cost.
             if obs_type == "physical":
-                grid_value = 0  # Blocked - must path around
+                grid_value = 0
             elif obs_type == "high_jam":
-                grid_value = 1  # Very high cost (10x normal)
+                grid_value = 10
             elif obs_type == "low_jam":
-                grid_value = 5  # Moderate cost (2x normal)
+                grid_value = 2
             else:
-                grid_value = 0  # Unknown type - block it
+                grid_value = 0
 
             center = np.array([x, y, z])
 
@@ -161,10 +160,11 @@ class PathPlanner3D:
                         # Check if voxel center is inside sphere
                         voxel_world = self.grid_to_world([i, j, k])
                         if np.linalg.norm(voxel_world - center) <= radius:
-                            # Only reduce cost (don't overwrite a more restrictive value)
-                            # E.g., if a cell is already blocked (0), don't set it to 5
                             current_val = self.grid_matrix[i, j, k]
-                            self.grid_matrix[i, j, k] = min(current_val, grid_value)
+                            if grid_value == 0 or current_val == 0:
+                                self.grid_matrix[i, j, k] = 0
+                            else:
+                                self.grid_matrix[i, j, k] = max(current_val, grid_value)
 
         # Create pathfinding3d Grid object
         self.grid = Grid(matrix=self.grid_matrix)

@@ -1,0 +1,8 @@
+{
+  "start_separation_m": 0.4,
+  "end_separation_m": 0.05,
+  "llm_weight": 0.35,
+  "gate_refuses_blend_step": true,
+  "gate_admits_zero_velocity": true,
+  "d_min_m": 0.15
+}

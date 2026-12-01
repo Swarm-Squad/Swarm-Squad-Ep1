@@ -255,3 +255,77 @@ def move_agent_towards_target(
 def calculate_distance(pos1: list[float], pos2: list[float]) -> float:
     """Calculate 3D distance between two positions."""
     return math.sqrt(sum((a - b) ** 2 for a, b in zip(pos1, pos2)))
+
+
+def central_blender_separates(assistance) -> bool:
+    """True when the live loop should keep vehicles from occupying one point.
+
+    Ep1's blended supervisor has no round counter. The distributed plane does
+    (``round_k``), and its gate already admitted the command, so the live loop
+    must not rewrite it.
+    """
+    return not hasattr(assistance, "round_k")
+
+
+def _coincident_axis(agent_a: str, agent_b: str) -> tuple[float, float, float]:
+    """Stable horizontal direction for a pair sitting on the same point."""
+    key = "\0".join(sorted((agent_a, agent_b)))
+    hash_value = 5381
+    for char in key:
+        hash_value = ((hash_value * 33) + ord(char)) & 0xFFFFFFFF
+    angle = (hash_value % 360) * math.pi / 180.0
+    return (math.cos(angle), math.sin(angle), 0.0)
+
+
+def enforce_separation(
+    positions: dict[str, list[float]],
+    min_spacing: float = 5.0,
+    max_step: float = 1.0,
+    passes: int = 32,
+) -> dict[str, list[float]]:
+    """Push vehicles closer than ``min_spacing`` equally apart.
+
+    Each pair is moved by equal and opposite amounts, so the swarm centroid
+    does not jump. ``max_step`` caps how far any vehicle may leave its input
+    position in one call, so a piled swarm peels apart instead of teleporting.
+    Pairs already at or beyond ``min_spacing`` are left alone.
+    """
+    current = {aid: [float(p) for p in pos] for aid, pos in positions.items()}
+    if len(current) < 2 or min_spacing <= 0 or max_step <= 0:
+        return current
+
+    origin = {aid: list(pos) for aid, pos in current.items()}
+    ids = list(current)
+
+    for _ in range(passes):
+        moved = False
+        for i, agent_a in enumerate(ids):
+            for agent_b in ids[i + 1 :]:
+                pos_a = current[agent_a]
+                pos_b = current[agent_b]
+                delta = [pos_b[k] - pos_a[k] for k in range(3)]
+                dist = math.sqrt(sum(component * component for component in delta))
+                if dist >= min_spacing - 1e-9:
+                    continue
+                if dist < 1e-9:
+                    axis = _coincident_axis(agent_a, agent_b)
+                else:
+                    axis = tuple(component / dist for component in delta)
+                need = (min_spacing - dist) / 2.0
+                room_a = max_step - calculate_distance(
+                    current[agent_a], origin[agent_a]
+                )
+                room_b = max_step - calculate_distance(
+                    current[agent_b], origin[agent_b]
+                )
+                step = min(need, room_a, room_b)
+                if step <= 1e-12:
+                    continue
+                for k in range(3):
+                    current[agent_a][k] -= axis[k] * step
+                    current[agent_b][k] += axis[k] * step
+                moved = True
+        if not moved:
+            break
+
+    return current

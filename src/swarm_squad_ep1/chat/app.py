@@ -90,6 +90,22 @@ if not STATIC_DIR.exists():
 templates = Jinja2Templates(directory=str(STATIC_DIR))
 
 
+def asset_version() -> str:
+    """Fingerprint the bundled JS/CSS so browsers refetch them when they change.
+
+    Without this the dashboard shell is cached indefinitely and an edited panel
+    keeps running the previous build, which looks like a backend bug.
+    """
+    latest = 0.0
+    for pattern in ("js/*.js", "css/*.css"):
+        for path in STATIC_DIR.glob(pattern):
+            try:
+                latest = max(latest, path.stat().st_mtime)
+            except OSError:
+                continue
+    return str(int(latest))
+
+
 def _default_status_payload() -> dict:
     """Stable fallback used when simulation API is unavailable."""
     return {
@@ -332,7 +348,9 @@ async def _warmup_model():
 async def index(request: Request):
     """Serve main dashboard HTML."""
     try:
-        return templates.TemplateResponse(request, "index.html")
+        return templates.TemplateResponse(
+            request, "index.html", {"asset_version": asset_version()}
+        )
     except Exception as e:
         return HTMLResponse(
             content=f"<html><body>Error loading dashboard: {e}</body></html>",

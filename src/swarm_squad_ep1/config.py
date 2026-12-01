@@ -109,8 +109,12 @@ AGENT_POSITION_MODE = os.getenv("AGENT_POSITION_MODE", "random")
 # Example: '[[-5, 14, 0], [-5, -19, 5], [0, 0, -5], [35, -4, 0], [68, 0, 5]]'
 AGENT_POSITIONS_MANUAL = os.getenv("AGENT_POSITIONS_MANUAL", "")
 
-# Movement parameters
-MAX_MOVEMENT_PER_STEP = float(os.getenv("MAX_MOVEMENT_PER_STEP", "1.0"))
+# Simulation timing.
+# SIM_DT is the integration step handed to the controller. It is the value every headless
+# experiment and the Stage 6 measurements used; the live loop must use the same one or the
+# GUI and the published numbers describe different systems.
+SIM_DT = float(os.getenv("SIM_DT", "0.5"))
+# Wall-clock tick rate of the live loop at 1x speed. The GUI speed control scales this.
 UPDATE_FREQ = float(os.getenv("UPDATE_FREQ", "10.0"))  # Hz
 
 # Communication quality levels
@@ -161,8 +165,11 @@ CONVERGENCE_THRESHOLD = int(os.getenv("CONVERGENCE_THRESHOLD", "20"))
 # Default algorithm: "direct", "astar", "theta_star", "dijkstra", etc.
 DEFAULT_PATH_ALGORITHM = os.getenv("DEFAULT_PATH_ALGORITHM", "astar")
 
-# Grid-based path planning parameters
-VOXEL_SIZE = float(os.getenv("VOXEL_SIZE", "2.0"))
+# Grid-based path planning parameters.
+# 5.0 m over the 400x400x200 m world is 256,000 voxels and ~1 s per A* plan; 2.0 m is
+# 4,000,000 voxels and 20-48 s per plan with the pure-Python planner. The research harness
+# has always used 5.0.
+VOXEL_SIZE = float(os.getenv("VOXEL_SIZE", "5.0"))
 PATH_BOUNDS_MARGIN = float(os.getenv("PATH_BOUNDS_MARGIN", "50.0"))
 
 # Behavior-based control parameters

@@ -102,3 +102,43 @@ def test_frontend_reliability_hooks_for_right_panel(chat_client):
     assert "am-scope-note" in html
     assert "am-run-duration" in html
     assert "am-run-avg-jn" in html
+
+
+def test_algorithm_selection_is_applied_while_stopped(chat_client):
+    """AC-U1: the dropdowns must reach the backend even before Start.
+
+    They used to bail out when the simulation was not running, which left the
+    Active Runtime box reporting server state that contradicted the dropdown.
+    """
+    js = chat_client.get("/static/js/app.js").text
+
+    guard = "if (!App.simulationRunning) return;"
+    assert guard not in js, (
+        "algorithm changes must post while the simulation is stopped"
+    )
+    assert "/simulation/algorithm" in js
+
+
+def test_grid_map_modal_opens_with_flex(chat_client):
+    """The enlarged grid map stays display:none until the modal also has flex."""
+    js = chat_client.get("/static/js/app.js").text
+    show = js.split("showModal()", 1)[1].split("hideModal(event)", 1)[0]
+    hide = js.split("hideModal(event)", 1)[1].split("setWaypoints", 1)[0]
+    assert 'classList.remove("hidden")' in show
+    assert 'classList.add("flex")' in show
+    assert 'classList.add("hidden")' in hide
+    assert 'classList.remove("flex")' in hide
+
+
+def test_dashboard_assets_are_cache_busted(chat_client):
+    """A stale cached bundle makes a fixed panel look broken."""
+    html = chat_client.get("/").text
+
+    for asset in ("scene3d.js", "chat.js", "app.js"):
+        assert f"/static/js/{asset}?v=" in html, f"{asset} is served uncached"
+
+    import swarm_squad_ep1.chat.app as chat_module
+
+    version = chat_module.asset_version()
+    assert version.isdigit() and version != "0"
+    assert f"?v={version}" in html

@@ -137,6 +137,10 @@ def _build_spoofing_zones(scenario: Scenario) -> dict[str, SpoofingZone]:
             phantom_count=spec.phantom_count,
             falsification_magnitude=spec.falsification_magnitude,
             coordinate_vector=list(spec.coordinate_vector),
+            insider_id=spec.insider_id,
+            fixed_offset=list(spec.fixed_offset)
+            if spec.fixed_offset is not None
+            else None,
         )
     return zones
 
@@ -158,6 +162,11 @@ def step(
     spoofing_zones: Optional[list[SpoofingZone]] = None,
     llm_controller=None,
     llm_enabled: bool = False,
+    insider_resign: bool = False,
+    llm_step_index: int = 0,
+    llm_query_interval: int = 1,
+    before_commands=None,
+    command_edit=None,
 ) -> dict:
     """Advance the simulation one tick. Mutates ``agents`` in place.
 
@@ -183,6 +192,10 @@ def step(
             bus.set_messages(
                 spoof_engine.process(bus.get_messages(), active_spoof, agent_pos)
             )
+            if insider_resign and crypto is not None and crypto.enabled:
+                from swarm_squad_ep1.algo.spoofing import resign_insider
+
+                resign_insider(crypto, bus.get_messages())
 
         pre_count = len(bus.get_messages())
         comm_quals = {aid: float(a.communication_quality) for aid, a in agents.items()}
@@ -197,6 +210,10 @@ def step(
         bus.build_perceived_state(agents)
         perceived_positions = bus.get_perceived_positions(list(agents.keys()))
 
+    dropped = None
+    if before_commands is not None:
+        dropped = before_commands(agents, perceived_positions)
+
     # ---------- controller ----------
     commands = controller.compute_commands(
         agents=agents,
@@ -204,23 +221,28 @@ def step(
         jamming_zones=jamming_zones,
         dt=dt,
         perceived_positions=perceived_positions,
+        dropped_reporters=dropped or None,
     )
+    if command_edit is not None:
+        commands = command_edit(agents, commands, dropped or set())
 
     # ---------- LLM guidance (optional) ----------
     if llm_enabled and llm_controller is not None:
         try:
             needing = llm_controller.check_agents_needing_assistance(agents)
+            ask = llm_query_interval <= 1 or (llm_step_index % llm_query_interval == 0)
             for aid in needing:
                 agent = agents[aid]
-                llm_controller.request_guidance(
-                    agent_id=aid,
-                    agent_state=agent,
-                    destination=tuple(destination),
-                    jamming_zones=jamming_zones,
-                    discovered_obstacles=controller.get_discovered_obstacles()
-                    if hasattr(controller, "get_discovered_obstacles")
-                    else [],
-                )
+                if ask:
+                    llm_controller.request_guidance(
+                        agent_id=aid,
+                        agent_state=agent,
+                        destination=tuple(destination),
+                        jamming_zones=jamming_zones,
+                        discovered_obstacles=controller.get_discovered_obstacles()
+                        if hasattr(controller, "get_discovered_obstacles")
+                        else [],
+                    )
                 guidance = llm_controller.get_guidance(aid)
                 if guidance and aid in commands:
                     cmd = commands[aid]
@@ -321,6 +343,10 @@ def run_scenario(
             from swarm_squad_ep1.algo.llm_controller import LLMAssistanceController
 
             llm_ctl = LLMAssistanceController(enabled=True)
+            if scenario.blend_w_min is not None:
+                llm_ctl.w_min = scenario.blend_w_min
+            if scenario.blend_w_max is not None:
+                llm_ctl.w_max = scenario.blend_w_max
         except Exception as e:
             if verbose:
                 print(f"[research.runner] LLM controller unavailable: {e}")
@@ -348,6 +374,9 @@ def run_scenario(
             spoofing_zones=list(spoof_zones.values()),
             llm_controller=llm_ctl,
             llm_enabled=scenario.llm_assistance_enabled,
+            insider_resign=scenario.insider_resign,
+            llm_step_index=step_idx,
+            llm_query_interval=scenario.llm_query_interval,
         )
         total_sent += tel.get("packets_sent", 0)
         total_lost += tel.get("packets_lost", 0)
