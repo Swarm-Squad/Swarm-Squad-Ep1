@@ -1,23 +1,21 @@
 <div align="center">
 <a href="https://github.com/Sang-Buster/Swarm-Squad"><img src="https://raw.githubusercontent.com/Swarm-Squad/Swarm-Squad-Ep1/refs/heads/2d-sim/lib/img/banner.png" /></a>
-<h1>Swarm Squad: Episode I – Surviving the Jam</h1>
-<h6><small>A 3D web simulation platform combining behavior-based formation control with LLM-powered decision making for autonomous multi-agent systems.</small></h6>
+<h1>Swarm Squad</h1>
+<h6><small>Episode II is the current system. Episode I stays in the tree as the legacy vehicle plane and the baseline controller.</small></h6>
 <p><b>#Unmanned Aerial Vehicles &emsp; #Multi-agent Systems &emsp; #LLM Integration<br/>#3D Simulation &emsp; #Communication-aware &emsp; #Formation Control</b></p>
 </div>
 
-<h2 align="center">🔬 Research Evolution</h2>
+<h2 align="center">🧠 Episode II — current</h2>
 
 <img src="https://raw.githubusercontent.com/Swarm-Squad/Swarm-Squad-Ep1/refs/heads/main/docs/img/gui.png" width="100%" />
 
-- 🛸 **Low-Level Controller:** UAV agents with 3D formation control, path planning, and a V2V communication model<br/>
-- 🤖 **High-Level Controller:** LLM chat agents that read live telemetry and issue strategic guidance through tools<br/>
-- 🎯 **Goal:** Enable swarm resilience and mission completion under jamming, spoofing, and 3D obstacles
+New work lands here. Every vehicle has its own reasoning agent. A deterministic gate admits
+one proposal, or brakes. The dashboard shows that conversation as rooms. The goal is to move
+the swarm through jamming and obstacles without giving up separation, connectivity, or
+resilience to one faulty vehicle.
 
-<h2 align="center">🧠 Episode II — The Digital Dialogue</h2>
-
-Episode I puts **one** LLM supervisor above the swarm and blends its advice into the controller.
-Episode II gives **every vehicle its own reasoning agent**, admits their proposals through a
-deterministic gate, and shows the whole conversation as rooms:
+Episode I put **one** LLM supervisor above the swarm and blended its advice into the controller.
+Episode II does not blend.
 
 > Ep1: the LLM is a **supervisor whose advice is blended**.
 > Ep2: the LLM is a **proposer whose advice is admitted**.
@@ -34,31 +32,41 @@ by participant: one per vehicle, one per LLM, one per vehicle-LLM pair, plus the
 `#reasoning-plane`, `#gate-audit` and `#operator` (the only room that accepts input), streamed over
 a WebSocket. **Analysis** — every read-only readout.
 
-Ep2 depends on Ep1 and never modifies its control law — that is what keeps the Ep1 controller a
-valid baseline. `swarm-squad-ep1` keeps its own GUI.
+Ep2 calls the Ep1 vehicle plane and does not change its control law. That is what keeps the
+Episode I controller a valid baseline while the reasoning plane moves forward.
 
 - Dashboard guide: `docs/guide/digital-dialogue.md`
 - Design and measurements: `docs/research/`
-- Experiment comparison: `experiment-results.md`
+- Experiment comparison: `docs/research/experiment-results.md`
 - Vocabulary: `docs/domain/CONTEXT.md` · Decisions: `docs/domain/adr/`
+
+<h2 align="center">Episode I — legacy</h2>
+
+Episode I remains in `src/swarm_squad_ep1`: formation control, path planning, the V2V channel,
+jamming, spoofing, and the single supervisory LLM whose advice is blended. It still runs, and
+its GUI is unchanged. Do not add new dashboard or gate features there.
+
+```bash
+uv run swarm-squad-ep1
+```
 
 <h2 align="center">🚀 Getting Started</h2>
 
-It is recommended to use [uv](https://docs.astral.sh/uv/getting-started/installation/) to create a virtual environment and install the following package.
+Use [uv](https://docs.astral.sh/uv/getting-started/installation/). The published package is still named `swarm-squad-ep1`; that install provides both commands. Run Episode II.
 
 ```bash
-uv pip install swarm-squad-ep1
+uv sync --extra dev
+uv run swarm-squad-ep2
+uv run swarm-squad-ep2 --help
 ```
 
-To run the application, simply type:
+Episode I, if you need the legacy supervisor:
 
 ```bash
-swarm-squad-ep1
-# or
-swarm-squad-ep1 --help
+uv run swarm-squad-ep1
 ```
 
-Access points:
+Access points, one app at a time (they share the ports):
 
 - GUI: `http://localhost:5000`
 - Simulation API: `http://localhost:5001`
@@ -135,21 +143,28 @@ Access points:
    ruff format
    ```
 
-3. **Run the application:**
+3. **Run Episode II:**
 
    ```bash
-   uv run swarm-squad-ep1
+   uv run swarm-squad-ep2
    ```
 
    Other useful commands:
 
    ```bash
-   uv run swarm-squad-ep1 gui
-   uv run swarm-squad-ep1 services --simulation-only
-   uv run swarm-squad-ep1 services --chat-only
+   uv run swarm-squad-ep2 services --detach
+   uv run swarm-squad-ep2 status
+   uv run swarm-squad-ep2 stop
+   uv run swarm-squad-ep2 research demo --n 5 --arm distributed
+   uv run pytest -q
+   ```
+
+   Legacy Episode I:
+
+   ```bash
+   uv run swarm-squad-ep1
    uv run swarm-squad-ep1 research list
    uv run swarm-squad-ep1 research smoke
-   uv run pytest -q
    ```
 
    Script-driven control:
@@ -179,7 +194,7 @@ Three folders. Code in `src/`, its tests in `tests/`, everything written for peo
  ┃ ┣ 📂research                       // Stage 1-6 specs, measured results, figures
  ┃ ┗ 📂teaching                       // assignment tracks, teacher manuals, slides
  ┣ 📂src
- ┃ ┣ 📦swarm_squad_ep1                // Episode I: vehicle plane, threats, crypto, one supervisor
+ ┃ ┣ 📦swarm_squad_ep1                // legacy: vehicle plane, threats, crypto, one supervisor
  ┃ ┃ ┣ 📂algo                             // controller, formation, path planning, V2V, MAVLink, spoofing, crypto
  ┃ ┃ ┣ 📂simulation                       // state, loop, API
  ┃ ┃ ┣ 📂chat                             // dashboard app, MCP tools

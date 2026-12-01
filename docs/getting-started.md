@@ -19,8 +19,8 @@ back to the deterministic doctrine — the vehicles never wait on a model.
 Both apps start a simulation service on `:5001` and a dashboard on `:5000`, so run one at a time.
 
 ```bash
-uv run swarm-squad-ep1    # Episode I  - one supervisory LLM, advice blended
-uv run swarm-squad-ep2    # Episode II - one reasoning agent per vehicle, proposals admitted
+uv run swarm-squad-ep2    # current — one reasoning agent per vehicle, proposals admitted
+uv run swarm-squad-ep1    # legacy — one supervisory LLM, advice blended
 ```
 
 Open `http://localhost:5000`. Both commands run in the foreground until Ctrl+C. To keep Ep2

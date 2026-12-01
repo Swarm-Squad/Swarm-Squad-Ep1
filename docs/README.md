@@ -1,9 +1,9 @@
 # Swarm Squad documentation
 
-Two packages, one simulator. **Ep1** flies a swarm through jamming, spoofing and obstacles with a
-single supervisory LLM whose advice is blended into the controller. **Ep2 — The Digital Dialogue**
-gives every vehicle its own reasoning agent and admits their proposals through a deterministic gate,
-then shows the whole conversation as rooms.
+Two packages, one simulator. **Ep2 — The Digital Dialogue** is the current system: every vehicle
+has its own reasoning agent, and a deterministic gate admits their proposals. **Ep1** stays as the
+legacy vehicle plane and the single supervisory LLM whose advice is blended into the controller.
+New work goes to Ep2. Ep1 remains runnable, and its control law is the baseline Ep2 does not change.
 
 Start at [`getting-started.md`](getting-started.md). Everything else is one hop from here.
 
